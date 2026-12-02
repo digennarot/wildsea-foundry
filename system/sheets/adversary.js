@@ -6,7 +6,19 @@ const SENSES = ['sight', 'sound', 'smell', 'taste', 'touch']
 // drives and quirks, plus resources
 export const hazardContext = (actor, context) => {
   const attributes = actor.itemTypes.attribute
-  context.aspects = attributes.filter((a) => a.system.type === 'aspect')
+  context.aspects = attributes
+    .filter((a) => a.system.type === 'aspect')
+    .map((aspect) => ({
+      id: aspect.id,
+      name: aspect.name,
+      system: {
+        ...aspect.system,
+        track:
+          aspect.system.track?.max > 0
+            ? aspect.system.track
+            : { ...aspect.system.track, value: 0, burn: 0, max: 3 },
+      },
+    }))
   context.drives = attributes.filter((a) => a.system.type === 'drive')
   context.quirks = attributes.filter((a) => a.system.type === 'quirk')
   context.system.resources = actor.itemTypes.resource.sort(bySort)
@@ -22,6 +34,9 @@ export async function addHazardItem({ itemType }) {
       system: {
         details: game.i18n.localize('wildsea.newAttributeDetails'),
         type: itemType,
+        ...(itemType === 'aspect'
+          ? { track: { value: 0, burn: 0, max: 3 } }
+          : {}),
       },
     })
   else if (itemType === 'resource')

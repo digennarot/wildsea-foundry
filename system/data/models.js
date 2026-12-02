@@ -38,10 +38,11 @@ export class PlayerModel extends model(() => ({
   bloodline: text(),
   origin: text(),
   post: text(),
-  edges: ranks(WILDSEA.edges),
-  skills: ranks(WILDSEA.skills),
+  appearance: text(),
+  edges: ranks(WILDSEA.edges, {}, WILDSEA.edgeMax),
+  skills: ranks(WILDSEA.skills, {}, WILDSEA.skillMax),
   // every character speaks Low Sour
-  languages: ranks(WILDSEA.languages, { lowSour: 3 }),
+  languages: ranks(WILDSEA.languages, { lowSour: 3 }, WILDSEA.languageMax),
   drives: slimList(),
   mires: slimList({ trackMax: 2 }),
   milestones: slimList(),
@@ -111,14 +112,23 @@ const shipPart = (extra = {}) =>
 export const AspectModel = model(() => ({
   ...details(),
   type: text(),
-  track: track(8),
+  track: track(5),
 }))
-export const TemporaryTrackModel = AspectModel
-export const AttributeModel = model(() => ({ ...details(), type: text() }))
+export const TemporaryTrackModel = model(() => ({
+  ...details(),
+  type: text(),
+  track: track(2),
+}))
+export const AttributeModel = model(() => ({
+  ...details(),
+  type: text(),
+  track: track(0),
+}))
 export const ResourceModel = model(() => ({
   ...details(),
   type: text(),
   tags: text(),
+  used: new f.BooleanField({ initial: false }),
 }))
 export const DesignModel = shipPart()
 export const FittingModel = shipPart({

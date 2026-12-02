@@ -7,6 +7,8 @@ WILDSEA.defaultTokens = {
   raider: `${WILDSEA.root_path}/assets/tokens/ship.webp`,
 }
 WILDSEA.designTypes = ['size', 'frame', 'hull', 'bite', 'engine']
+// a character holds seven aspects at most (rulebook, ch.6 "Aspetti")
+WILDSEA.aspectMax = 7
 WILDSEA.edgeMax = 1
 WILDSEA.edges = [
   'grace',

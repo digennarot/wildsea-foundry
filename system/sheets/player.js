@@ -3,18 +3,6 @@ import { listToRows } from '../helpers.js'
 import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
 
 export default class WildseaPlayerSheet extends WildseaActorSheet {
-  static DEFAULT_OPTIONS = {
-    actions: {
-      // edges, skills and languages go into the dice pool
-      roll: function (_event, target) {
-        const { type, value } = target.dataset
-        const pool = game.wildsea.dicePool
-        const set = { edge: 'setEdge', skill: 'setSkill', language: 'setLanguage' }
-        if (set[type]) pool[set[type]](value)
-      },
-    },
-  }
-
   static PARTS = sheetPart('player.hbs')
 
   async _prepareContext(options) {
@@ -40,13 +28,27 @@ export default class WildseaPlayerSheet extends WildseaActorSheet {
     return context
   }
 
+  // seven aspects at most; the GM may go beyond, with a warning
+  aspectLimitReached() {
+    if (this.actor.itemTypes.aspect.length < WILDSEA.aspectMax) return false
+    ui.notifications.warn(
+      game.i18n.format('wildsea.aspectLimit', { max: WILDSEA.aspectMax }),
+    )
+    return !game.user.isGM
+  }
+
   async addItem({ itemType, itemSubtype }) {
     switch (itemType) {
       case 'aspect':
+        if (this.aspectLimitReached()) return null
         return this.addEmbeddedDocument({
           name: game.i18n.localize('wildsea.newAspectName'),
           type: 'aspect',
-          system: { details: game.i18n.localize('wildsea.newAspectDetails') },
+          system: {
+            details: game.i18n.localize('wildsea.newAspectDetails'),
+            type: 'trait',
+            track: { value: 0, burn: 0, max: 5 },
+          },
         })
       case 'drive':
         return this.addSlimItem('drives')
@@ -78,6 +80,8 @@ export default class WildseaPlayerSheet extends WildseaActorSheet {
   // being embedded as items
   async _onDropItem(event, item) {
     if (!this.actor.isOwner) return null
+    if (item.type === 'aspect' && item.parent !== this.actor && this.aspectLimitReached())
+      return null
     if (item.type !== 'attribute') return super._onDropItem(event, item)
     const field = item.system.type
 

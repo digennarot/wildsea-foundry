@@ -1,6 +1,5 @@
 import { WILDSEA } from '../config.js'
 import * as Dice from '../dice.js'
-import { renderTemplate } from '../helpers.js'
 
 const blankPool = {
   edge: '',
@@ -99,24 +98,11 @@ export default class WildseaDicePool extends HandlebarsApplicationMixin(
 
     dicePool.edgeDice = system.edges[dicePool.edge] || 0
     const [skillType, skillKey] = (dicePool.skillLanguage || '').split('.')
-    dicePool.skillType = skillType.slice(0, -1)
-    dicePool.skillKey = skillKey
     dicePool.skillDice = system[skillType]?.[skillKey] || 0
     dicePool.advantageDice = parseInt(dicePool.advantage)
 
     const [roll, outcome] = await Dice.rollPool(dicePool)
-
-    const chatData = {
-      author: game.user.id,
-      speaker: ChatMessage.getSpeaker(),
-      content: await renderTemplate(
-        'systems/wildsea/templates/chat/roll.hbs',
-        outcome,
-      ),
-      rolls: [roll],
-      sound: CONFIG.sounds.dice,
-    }
-    ChatMessage.create(chatData)
+    await Dice.postRollCard(roll, outcome, ChatMessage.getSpeaker())
   }
 
   async setEdge(edge) {

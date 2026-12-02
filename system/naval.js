@@ -77,13 +77,7 @@ export const rollRating = async (actor, rating, cut) => {
     cut,
   })
 
-  await ChatMessage.create({
-    author: game.user.id,
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: await renderTemplate(`${TEMPLATES}/chat/roll.hbs`, outcome),
-    rolls: [roll],
-    sound: CONFIG.sounds.dice,
-  })
+  await Dice.postRollCard(roll, outcome, ChatMessage.getSpeaker({ actor }))
   return outcome
 }
 
@@ -224,10 +218,28 @@ const reportDamage = async (target, entry, marks, burn, extra = {}) => {
   )
 }
 
+// Cards whose damage is being applied: a second click must not open a second dialog
+const applying = new Set()
+
 // The Firefly applies the damage of an attack card to one of the target's tracks
 export const applyAttack = async (message) => {
+  if (applying.has(message.id)) return
+  applying.add(message.id)
+  try {
+    return await applyCard(message)
+  } finally {
+    applying.delete(message.id)
+  }
+}
+
+const applyCard = async (message) => {
   const flags = message.getFlag('wildsea', FLAG)
   if (!flags || !game.user.isGM) return
+
+  // any player can post a card with these flags: its author must own the attacker
+  const attacker = await fromUuid(flags.attackerUuid)
+  if (!attacker || !message.author || !attacker.testUserPermission(message.author, 'OWNER'))
+    return ui.notifications.warn(localize('wildsea.NAVAL.notOwner'))
 
   // the same hit marks the target once, unless the Firefly insists
   if (

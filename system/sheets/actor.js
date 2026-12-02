@@ -8,7 +8,14 @@ import {
   renderTemplate,
 } from '../helpers.js'
 import { renderDialog } from '../dialog.js'
+import { postRollCard } from '../dice.js'
+import { ratingMarks } from '../naval_rules.js'
 import SortableJS from '../lib/sortable.complete.esm.js'
+import {
+  RollPoolComponent,
+  RollPoolValidator,
+  WildseaDiceEngine,
+} from '../roll_pool.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
@@ -44,6 +51,67 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
+      toggleEdge: function (_event, target) {
+        if (this._rolling) return
+        const key = target.dataset.value
+        this.rollPool.leaveRating()
+        this.rollPool.edge = this.rollPool.edge === key ? '' : key
+        return this.render()
+      },
+      pickSkill: function (event, target) {
+        return this.pickRollSkill(event, target)
+      },
+      toggleAspectRoll: function (_event, target) {
+        return this.toggleRollItem(target.dataset.itemId, 'aspects')
+      },
+      toggleResourceRoll: function (_event, target) {
+        return this.toggleRollItem(target.dataset.itemId, 'resources')
+      },
+      pickRatingRoll: function (_event, target) {
+        if (this._rolling) return
+        this.rollPool.selectRating(target.dataset.rating)
+        return this.render()
+      },
+      quickPresence: function (_event, target) {
+        if (this._rolling) return
+        const pool = this.rollPool
+        pool.presence = target.dataset.sense
+        return this.executeSheetRoll(pool)
+      },
+      toggleMireCut: function (_event, target) {
+        if (this._rolling) return
+        const id = target.dataset.mireId
+        this.rollPool.mire = this.rollPool.mire === id ? '' : id
+        return this.render()
+      },
+      adjustCut: function (_event, target) {
+        if (this._rolling) return
+        this.rollPool.cut = Math.max(
+          0,
+          this.rollPool.cut + Number(target.dataset.change),
+        )
+        return this.render()
+      },
+      adjustAdvantage: function (_event, target) {
+        if (this._rolling) return
+        try {
+          this.rollPool.adjustAdvantage(Number(target.dataset.change))
+        } catch (error) {
+          if (error.message !== 'bonusLimit') throw error
+          ui.notifications.warn(
+            game.i18n.localize(`wildsea.QUICKROLL.${error.message}`),
+          )
+        }
+        return this.render()
+      },
+      executeRoll: function () {
+        return this.executeSheetRoll(this.rollPool)
+      },
+      clearRoll: function () {
+        if (this._rolling) return
+        this._rollPool = new RollPoolComponent()
+        return this.render()
+      },
       track: function (event, target) {
         return this.adjustTrack(event, target, 1)
       },
@@ -54,6 +122,96 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
         return this.toggleCollapsed(target.closest('.item').dataset.itemId)
       },
     },
+  }
+
+  get rollPool() {
+    return (this._rollPool ??= new RollPoolComponent())
+  }
+
+  async pickRollSkill(event, target) {
+    if (this._rolling) return
+    const type = target.dataset.type === 'skill' ? 'skills' : 'languages'
+    const key = target.dataset.value
+    const pool = event.shiftKey ? new RollPoolComponent() : this.rollPool
+    if (event.shiftKey) pool.edge = this.rollPool.edge
+    pool.leaveRating()
+    if (!event.shiftKey && pool.skill?.type === type && pool.skill.key === key)
+      pool.skill = null
+    else {
+      pool.skill = { type, key }
+      if (!pool.edge)
+        pool.edge =
+          WILDSEA.edges.find((edge) => this.actor.system.edges[edge] > 0) ?? ''
+    }
+    if (event.shiftKey) return this.executeSheetRoll(pool)
+    return this.render()
+  }
+
+  async toggleRollItem(id, list) {
+    if (this._rolling) return
+    try {
+      const pool = this.rollPool
+      // a refused pick must also give back the base track roll it cleared
+      const before = pool.clone()
+      const selected = pool[list].includes(id)
+      pool.toggle(list, id)
+      if (!selected) {
+        try {
+          RollPoolValidator.validate(this.actor, pool)
+        } catch (error) {
+          this._rollPool = before
+          throw error
+        }
+      }
+    } catch (error) {
+      if (!['bonusLimit', 'unavailable', 'notOwner'].includes(error.message))
+        throw error
+      ui.notifications.warn(
+        game.i18n.localize(`wildsea.QUICKROLL.${error.message}`),
+      )
+    }
+    return this.render()
+  }
+
+  async executeSheetRoll(pool) {
+    if (this._rolling) return
+    this._rolling = true
+    const source = pool
+    pool = pool.clone()
+    let rolled = false
+    try {
+      RollPoolValidator.validate(this.actor, pool)
+      const names = [...pool.aspects, ...pool.resources].map(
+        (id) => this.actor.items.get(id).name,
+      )
+      const [roll, outcome] = await WildseaDiceEngine.roll(pool, this.actor)
+      rolled = true
+      if (source === this.rollPool) this._rollPool = new RollPoolComponent()
+      if (outcome.resultText === 'disaster' && pool.resources.length)
+        names.push(game.i18n.localize('wildsea.QUICKROLL.resourcesAtRisk'))
+      const marks = pool.rating ? ratingMarks(outcome.resultText) : 0
+      if (marks)
+        names.push(
+          game.i18n.format('wildsea.QUICKROLL.ratingMarked', {
+            rating: game.i18n.localize(`wildsea.${pool.rating}`),
+          }),
+        )
+      outcome.notes = names.join(' · ')
+      if (pool.presence)
+        outcome.title = `${game.i18n.localize('wildsea.presence')}: ${game.i18n.localize(`wildsea.${pool.presence}`)}`
+      await postRollCard(roll, outcome, ChatMessage.getSpeaker({ actor: this.actor }))
+      if (marks) await this.adjustRating(pool.rating, marks, false)
+      await this.render()
+    } catch (error) {
+      console.error('wildsea | Sheet roll failed', error)
+      const key = ['notOwner', 'unavailable'].includes(error.message)
+        ? error.message
+        : rolled ? 'chatFailed' : 'rollFailed'
+      ui.notifications.error(game.i18n.localize(`wildsea.QUICKROLL.${key}`))
+      if (rolled) await this.render()
+    } finally {
+      this._rolling = false
+    }
   }
 
   async _prepareContext(options) {
@@ -73,6 +231,31 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
       enrichedDetails: await enrich(actor.system.description),
       showBurnTooltip: game.settings.get('wildsea', 'showBurnTooltip'),
       showAttributeTooltip: game.settings.get('wildsea', 'showAttributeTooltip'),
+      quickRoll: ['player', 'ship', 'hazard'].includes(actor.type),
+      rollState: {
+        edge: this.rollPool.edge,
+        skill: this.rollPool.skill,
+        ranks: Object.fromEntries([
+          ...(this.rollPool.edge ? [[`edge.${this.rollPool.edge}`, true]] : []),
+          ...(this.rollPool.skill
+            ? [[`${this.rollPool.skill.type.slice(0, -1)}.${this.rollPool.skill.key}`, true]]
+            : []),
+        ]),
+        rating: this.rollPool.rating,
+        aspects: Object.fromEntries(this.rollPool.aspects.map((id) => [id, true])),
+        resources: Object.fromEntries(this.rollPool.resources.map((id) => [id, true])),
+        advantage: this.rollPool.advantageDice,
+        cut: this.rollPool.cut + this.rollPool.mireCut(actor),
+        mireCut: this.rollPool.mireCut(actor),
+        mires: (actor.system.mires ?? []).map((mire) => ({
+          id: mire.id,
+          text: mire.text,
+          marked: mire.track?.value ?? 0,
+          selected: mire.id === this.rollPool.mire,
+        })),
+        dice: this.rollPool.total(actor),
+        bonuses: this.rollPool.bonuses,
+      },
     })
   }
 
@@ -172,10 +355,18 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
       return this.adjustSlimTrack(itemId, itemType, burn, change)
 
     const item = this.actor.items.get(itemId)
-    if (item?.system.track)
+    if (item?.system.track) {
+      const track =
+        item.type === 'attribute' &&
+        item.system.type === 'aspect' &&
+        ['hazard', 'raider'].includes(this.actor.type) &&
+        item.system.track.max === 0
+          ? { ...item.system.track, max: 3 }
+          : item.system.track
       return item.update({
-        'system.track': markTrack(item.system.track, change, burn),
+        'system.track': markTrack(track, change, burn),
       })
+    }
   }
 
   async adjustRating(rating, change, isBurn) {

@@ -1,3 +1,5 @@
+import { renderTemplate } from './helpers.js'
+
 export const addDiceColor = (
   dice3d,
   name,
@@ -28,19 +30,33 @@ export const addDiceColor = (
   )
 }
 
-// A cut that removes every die (or a pool with nothing to draw on) means
-// rolling a single die, with a triumph counting as a conflict.
+// A pool is at most six dice: one edge, a skill or language of up to three
+// ranks and up to two advantage dice (rulebook, "Formare una Riserva di Dadi")
+export const MAX_POOL = 6
+export const MAX_POOL_PARTS = Object.freeze({ edge: 1, skill: 3, advantage: 2 })
+
+const whole = (value, max) =>
+  Math.min(max, Math.max(0, Math.trunc(Number(value)) || 0))
+
+// A pool with nothing to draw on (no dice, or every die cut) rolls one die,
+// and a triumph counts as a conflict: nothing else changes.
 export const isDesperate = (dice, cut) => dice - cut <= 0
 
 // Reads a rolled pool: drops the `cut` highest results, then takes the
 // highest die left; doubles among the kept dice are a twist.
 export const readPool = (rolled, cut, { desperate = false } = {}) => {
+  if (!rolled.length) throw new RangeError('Cannot read an empty dice pool')
+
+  const cutCount = desperate ? 0 : Math.max(0, Math.trunc(Number(cut) || 0))
+  if (cutCount >= rolled.length)
+    throw new RangeError('Cut removes every result; roll a desperate die')
+
   const byValue = rolled
     .map((value, index) => ({ value, index }))
     .sort((a, b) => b.value - a.value)
   // a negative cut would slice from the end and cut all but the lowest die
   const cutIndexes = new Set(
-    byValue.slice(0, Math.max(0, cut)).map((die) => die.index),
+    byValue.slice(0, cutCount).map((die) => die.index),
   )
   const kept = rolled.filter((_value, index) => !cutIndexes.has(index))
 
@@ -92,11 +108,14 @@ export const dieFace = (value) =>
     .join('')}</span>`
 
 export const rollPool = async (dicePool) => {
-  const totalDice =
-    (dicePool.edgeDice || 0) +
-    (dicePool.skillDice || 0) +
-    (dicePool.advantageDice || 0) +
-    (dicePool.ratingDice || 0)
+  // every source keeps to its own limit, and the pool to six dice
+  const totalDice = Math.min(
+    MAX_POOL,
+    whole(dicePool.edgeDice, MAX_POOL_PARTS.edge) +
+      whole(dicePool.skillDice, MAX_POOL_PARTS.skill) +
+      whole(dicePool.advantageDice, MAX_POOL_PARTS.advantage) +
+      whole(dicePool.ratingDice, MAX_POOL),
+  )
 
   // forms let a negative cut through: with no dice it would roll "0d6"
   dicePool.cut = Math.max(0, parseInt(dicePool.cut) || 0)
@@ -125,9 +144,10 @@ export const rollPool = async (dicePool) => {
     }))
     .sort((a, b) => a.result - b.result)
 
-  let displayFormula = `${totalDice}d`
+  let displayFormula = `${totalDice}d6`
   if (dicePool.cut > 0)
     displayFormula += ` ${game.i18n.localize('wildsea.cut')} ${dicePool.cut}`
+  if (zeroDice) displayFormula += ' => 1d6'
 
   return [
     roll,
@@ -142,3 +162,16 @@ export const rollPool = async (dicePool) => {
     },
   ]
 }
+
+// Posts a roll to chat as the standard roll card: one place for the card,
+// the attached roll (so Dice So Nice! can animate it) and the dice sound.
+// `extra` adds fields such as flavor or flags.
+export const postRollCard = async (roll, outcome, speaker, extra = {}) =>
+  ChatMessage.create({
+    author: game.user.id,
+    speaker,
+    content: await renderTemplate('systems/wildsea/templates/chat/roll.hbs', outcome),
+    rolls: [roll],
+    sound: CONFIG.sounds.dice,
+    ...extra,
+  })

@@ -1,0 +1,133 @@
+<main class="generator-step">
+  {{#if isIdentity}}
+    <section>
+      <div class="generator-section-heading">
+        <h3>{{localize "wildsea.GENERATOR.identity"}}</h3>
+        <p>{{localize "wildsea.GENERATOR.identityHint"}}</p>
+      </div>
+      <div class="generator-name">
+        <label for="generator-name">{{localize "wildsea.name"}}</label>
+        <input id="generator-name" type="text" name="name" value="{{name}}" autocomplete="off" maxlength="80" />
+        <button type="button" data-action="suggestName" aria-label="{{localize 'wildsea.GENERATOR.suggestName'}}">
+          <i class="fa-solid fa-dice"></i> {{localize "wildsea.GENERATOR.suggestName"}}
+        </button>
+      </div>
+      <div class="generator-name">
+        <label for="generator-appearance">{{localize "wildsea.GENERATOR.appearanceLabel"}}</label>
+        <input id="generator-appearance" type="text" name="appearance" value="{{appearance}}" autocomplete="off" />
+        <button type="button" data-action="suggestAppearance" aria-label="{{localize 'wildsea.GENERATOR.suggestAppearance'}}">
+          <i class="fa-solid fa-lightbulb"></i> {{localize "wildsea.GENERATOR.suggestAppearance"}}
+        </button>
+      </div>
+      <div class="generator-modes">
+        {{#each modes}}
+          <button type="button" data-action="setMode" data-mode="{{key}}" class="{{#if selected}}selected{{/if}}">
+            <strong>{{label}}</strong>
+            <span>{{budget.edges}} {{localize "wildsea.edges"}} · {{budget.ranks}} {{localize "wildsea.GENERATOR.ranksBudget"}} · {{budget.aspects}} {{localize "wildsea.GENERATOR.aspects"}}</span>
+          </button>
+        {{/each}}
+      </div>
+      {{#each backgroundGroups}}
+        <div class="generator-background-group">
+          <h4>{{label}}</h4>
+          <div class="generator-card-list">
+            {{#each options}}
+              <button type="button" data-action="selectBackground" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" title="{{tooltip}}">
+                <strong>{{name}}</strong>
+                <span>{{summary}}</span>
+              </button>
+            {{/each}}
+          </div>
+        </div>
+      {{/each}}
+    </section>
+  {{/if}}
+
+  {{#if isRanks}}
+    <section>
+      <div class="generator-section-heading">
+        <h3>{{localize "wildsea.GENERATOR.ranks"}}</h3>
+        <p>{{localize "wildsea.GENERATOR.rankHint"}}</p>
+      </div>
+      <h4>{{localize "wildsea.edges"}} <small>{{edgeBudget.spent}}/{{edgeBudget.total}}</small></h4>
+      <div class="generator-rank-grid">
+        {{#each edges}}
+          {{> "systems/wildsea/templates/applications/character_generator_rank.hbs"}}
+        {{/each}}
+      </div>
+      <h4>{{localize "wildsea.skills"}} <small>{{rankBudget.spent}}/{{rankBudget.total}}</small></h4>
+      <div class="generator-rank-grid">
+        {{#each skills}}
+          {{> "systems/wildsea/templates/applications/character_generator_rank.hbs"}}
+        {{/each}}
+      </div>
+      <h4>{{localize "wildsea.languages"}}</h4>
+      <div class="generator-rank-grid">
+        {{#each languages}}
+          {{> "systems/wildsea/templates/applications/character_generator_rank.hbs"}}
+        {{/each}}
+      </div>
+    </section>
+  {{/if}}
+
+  {{#if isAspects}}
+    <section>
+      <div class="generator-section-heading">
+        <h3>{{localize "wildsea.aspects"}} <small>{{aspectBudget.spent}}/{{aspectBudget.total}}</small></h3>
+        <p>{{localize "wildsea.GENERATOR.aspectsHint"}}</p>
+      </div>
+      <div class="generator-card-list">
+        {{#each aspects}}
+          <button type="button" data-action="toggleSelection" data-kind="aspects" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" title="{{tooltip}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
+            <strong>{{name}} <small>{{trackSummary}}</small></strong><span>{{description}}</span>
+          </button>
+        {{else}}
+          <p class="generator-empty">{{localize "wildsea.GENERATOR.chooseBackgrounds"}}</p>
+        {{/each}}
+      </div>
+    </section>
+  {{/if}}
+
+  {{#if isResources}}
+    <section>
+      <div class="generator-section-heading">
+        <h3>{{localize "wildsea.resources"}} <small>{{resourceBudget.spent}}/{{resourceBudget.total}}</small></h3>
+        <p>{{localize "wildsea.GENERATOR.resourcesHint"}}</p>
+      </div>
+      <div class="generator-card-list">
+        {{#each resources}}
+          <button type="button" data-action="toggleSelection" data-kind="resources" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" title="{{tooltip}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
+            <strong>{{name}}</strong><span>{{typeLabel}}{{#if tags}} · {{tags}}{{/if}} · {{description}}</span>
+          </button>
+        {{else}}
+          <p class="generator-empty">{{localize "wildsea.GENERATOR.chooseBackgrounds"}}</p>
+        {{/each}}
+      </div>
+    </section>
+  {{/if}}
+
+  {{#if isNarrative}}
+    <section>
+      <div class="generator-section-heading">
+        <h3>{{localize "wildsea.GENERATOR.narrative"}}</h3>
+        <p>{{localize "wildsea.GENERATOR.narrativeHint"}}</p>
+      </div>
+      <h4>{{localize "wildsea.drives"}} <small>{{drives.length}}/3</small></h4>
+      <div class="generator-card-list">
+        {{#each drives}}
+          <button type="button" data-action="toggleSelection" data-kind="drives" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" title="{{tooltip}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
+            <strong>{{name}}</strong><span>{{description}}</span>
+          </button>
+        {{/each}}
+      </div>
+      <h4>{{localize "wildsea.mires"}} <small>{{mires.length}}/3</small></h4>
+      <div class="generator-card-list">
+        {{#each mires}}
+          <button type="button" data-action="toggleSelection" data-kind="mires" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" title="{{tooltip}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
+            <strong>{{name}}</strong><span>{{description}}</span>
+          </button>
+        {{/each}}
+      </div>
+    </section>
+  {{/if}}
+</main>

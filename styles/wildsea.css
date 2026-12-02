@@ -1681,3 +1681,137 @@ a.inline-roll.unstyled {
 #wildsea-focus-panel {
   display: contents;
 }
+.wildsea-character-generator .window-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0.75rem;
+}
+.wildsea-character-generator .generator-header,
+.wildsea-character-generator .generator-step section,
+.wildsea-character-generator .generator-section-heading,
+.wildsea-character-generator .generator-background-group {
+  display: grid;
+  gap: 0.5rem;
+}
+.wildsea-character-generator .generator-title,
+.wildsea-character-generator .generator-steps,
+.wildsea-character-generator .generator-budgets,
+.wildsea-character-generator .generator-footer,
+.wildsea-character-generator .generator-footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.wildsea-character-generator .generator-title h2,
+.wildsea-character-generator .generator-section-heading h3,
+.wildsea-character-generator .generator-background-group h4,
+.wildsea-character-generator .generator-section-heading p {
+  margin: 0;
+}
+.wildsea-character-generator .generator-steps,
+.wildsea-character-generator .generator-budgets {
+  flex-wrap: wrap;
+}
+.wildsea-character-generator .generator-steps button,
+.wildsea-character-generator .generator-budgets span {
+  flex: 1;
+  min-width: max-content;
+}
+.wildsea-character-generator .generator-steps button.active,
+.wildsea-character-generator .generator-card.selected,
+.wildsea-character-generator .generator-modes button.selected {
+  border-color: #626256;
+  box-shadow: inset 0 0 0 1px #626256;
+}
+.wildsea-character-generator .generator-steps button.complete span,
+.wildsea-character-generator .generator-budgets .complete {
+  color: #426b38;
+}
+.wildsea-character-generator .generator-budgets {
+  font-size: 0.75rem;
+}
+.wildsea-character-generator .generator-step {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0 0.25rem;
+}
+.wildsea-character-generator .generator-name {
+  display: grid;
+  gap: 0.25rem;
+}
+.wildsea-character-generator .generator-modes,
+.wildsea-character-generator .generator-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.4rem;
+}
+.wildsea-character-generator .generator-card,
+.wildsea-character-generator .generator-modes button {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  text-align: left;
+}
+.wildsea-character-generator .generator-card span,
+.wildsea-character-generator .generator-modes span {
+  font-size: 0.72rem;
+  font-weight: normal;
+  line-height: 1.3;
+}
+.wildsea-character-generator .generator-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+.wildsea-character-generator .generator-rank {
+  display: grid;
+  grid-template-columns: 1fr 2rem 1.5rem 2rem;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid #858778;
+}
+.wildsea-character-generator .generator-rank output {
+  text-align: center;
+  font-weight: bold;
+}
+.wildsea-character-generator .generator-footer {
+  padding-top: 0.5rem;
+  border-top: 1px solid #858778;
+}
+.wildsea-character-generator .generator-empty {
+  grid-column: 1 / -1;
+}
+.wildsea-sheet .sheet-roll-tray {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  background: #e8e8dc;
+  border: 1px solid #626256;
+}
+.wildsea-sheet .sheet-roll-tray button,
+.wildsea-sheet .roll-bonus {
+  width: auto;
+  min-width: 0;
+  padding: 0 0.35rem;
+  line-height: 1.5;
+}
+.wildsea-sheet .roll-selected {
+  background: #e3c66e;
+  color: #242319;
+  box-shadow: 0 0 5px #ad832d;
+}
+.wildsea-sheet .roll-linked {
+  outline: 2px solid #ad832d;
+}

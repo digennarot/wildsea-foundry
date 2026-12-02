@@ -1,0 +1,18 @@
+{{#if quickRoll}}
+<section class="sheet-roll-tray" aria-label="{{localize 'wildsea.QUICKROLL.title'}}">
+  <strong>{{localize "wildsea.QUICKROLL.title"}}</strong>
+  <span>{{localize "wildsea.advantage"}}: {{rollState.bonuses}}/2</span>
+  <button type="button" data-action="adjustAdvantage" data-change="-1" aria-label="{{localize 'wildsea.QUICKROLL.lessAdvantage'}}">-</button>
+  <span>+{{rollState.advantage}}d6</span>
+  <button type="button" data-action="adjustAdvantage" data-change="1" aria-label="{{localize 'wildsea.QUICKROLL.moreAdvantage'}}">+</button>
+  <span>{{localize "wildsea.cut"}}</span>
+  <button type="button" data-action="adjustCut" data-change="-1" aria-label="{{localize 'wildsea.QUICKROLL.lessCut'}}">-</button>
+  <span>{{rollState.cut}}</span>
+  <button type="button" data-action="adjustCut" data-change="1" aria-label="{{localize 'wildsea.QUICKROLL.moreCut'}}">+</button>
+  {{#each rollState.mires}}
+  <button type="button" class="roll-bonus {{#if selected}}roll-selected{{/if}}" data-action="toggleMireCut" data-mire-id="{{id}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.mireCut'}}">{{text}} ({{marked}})</button>
+  {{/each}}
+  <button type="button" data-action="executeRoll">{{localize "wildsea.QUICKROLL.roll"}} ({{rollState.dice}}d6, {{localize "wildsea.cut"}} {{rollState.cut}})</button>
+  <button type="button" data-action="clearRoll">{{localize "wildsea.QUICKROLL.clear"}}</button>
+</section>
+{{/if}}

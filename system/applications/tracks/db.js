@@ -7,8 +7,23 @@ const trackMax = (groups) =>
   groups.split(/[,\|]/).reduce((total, group) => total + (parseInt(group) || 0), 0)
 
 export class WildseaTrackDatabase extends Collection {
+  // Changes run one after another: each one reads the list the previous one
+  // saved, so two quick clicks cannot overwrite each other.
+  queue = Promise.resolve()
+
   getTrackData() {
     return game.settings.get('wildsea', 'activeTracks')
+  }
+
+  // `change` gets a copy of the saved list and returns the list to save
+  edit(change) {
+    this.queue = this.queue
+      .then(async () => {
+        const next = change(foundry.utils.deepClone(this.getTrackData()))
+        if (next) await game.settings.set('wildsea', 'activeTracks', next)
+      })
+      .catch((error) => console.error('wildsea | track change failed', error))
+    return this.queue
   }
 
   async showTrackDialog(title, data = {}) {
@@ -40,17 +55,17 @@ export class WildseaTrackDatabase extends Collection {
         game.i18n.localize('wildsea.TRACKS.requiredFields'),
       )
 
-    const tracks = this.getTrackData()
-    const max = trackMax(groups)
-    const newTrack = {
-      id: foundry.utils.randomID(),
-      ...data,
-      value: 0,
-      burn: 0,
-      max,
-    }
-    tracks[newTrack.id] = newTrack
-    game.settings.set('wildsea', 'activeTracks', tracks)
+    return this.edit((tracks) => {
+      const newTrack = {
+        id: foundry.utils.randomID(),
+        ...data,
+        value: 0,
+        burn: 0,
+        max: trackMax(groups),
+      }
+      tracks[newTrack.id] = newTrack
+      return tracks
+    })
   }
 
   updateTrack(id, data = {}) {
@@ -60,42 +75,46 @@ export class WildseaTrackDatabase extends Collection {
         game.i18n.localize('wildsea.TRACKS.requiredFields'),
       )
 
-    const tracks = this.getTrackData()
-    const max = trackMax(groups)
-    const burn = clamp(tracks[id].burn, max)
-    const value = clamp(tracks[id].value, max)
-
-    tracks[id] = {
-      ...tracks[id],
-      ...data,
-      burn,
-      value,
-      max,
-    }
-    game.settings.set('wildsea', 'activeTracks', tracks)
+    return this.edit((tracks) => {
+      if (!tracks[id]) return null
+      const max = trackMax(groups)
+      tracks[id] = {
+        ...tracks[id],
+        ...data,
+        burn: clamp(tracks[id].burn, max),
+        value: clamp(tracks[id].value, max),
+        max,
+      }
+      return tracks
+    })
   }
 
   moveTrack(id, newIndex) {
-    const tracks = Object.values(this.getTrackData())
-    const item = tracks.find((c) => c.id === id)
-    if (!item) return
+    return this.edit((tracks) => {
+      const list = Object.values(tracks)
+      const item = list.find((c) => c.id === id)
+      if (!item) return null
 
-    tracks.splice(tracks.indexOf(item), 1)
-    tracks.splice(newIndex, 0, item)
-    const newData = Object.fromEntries(tracks.map((c) => [c.id, c]))
-    game.settings.set('wildsea', 'activeTracks', newData)
+      list.splice(list.indexOf(item), 1)
+      list.splice(newIndex, 0, item)
+      return Object.fromEntries(list.map((c) => [c.id, c]))
+    })
   }
 
   deleteTrack(id) {
-    const tracks = this.getTrackData()
-    delete tracks[id]
-    game.settings.set('wildsea', 'activeTracks', tracks)
+    return this.edit((tracks) => {
+      delete tracks[id]
+      return tracks
+    })
   }
 
   markTrack(id, burn = false, amount = 1) {
-    const tracks = this.getTrackData()
-    tracks[id] = { ...tracks[id], ...markTrack(tracks[id], amount, burn) }
-    game.settings.set('wildsea', 'activeTracks', tracks)
+    return this.edit((tracks) => {
+      // another GM may have deleted the track while this panel was open
+      if (!tracks[id]) return null
+      tracks[id] = { ...tracks[id], ...markTrack(tracks[id], amount, burn) }
+      return tracks
+    })
   }
 
   refresh() {

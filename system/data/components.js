@@ -56,9 +56,20 @@ export const ratingMods = () => ({
 })
 
 /** A map of named ranks (edges, skills, languages). */
-export const ranks = (names, initial = {}) =>
+export const ranks = (names, initial = {}, max = null) =>
   new f.SchemaField(
-    Object.fromEntries(names.map((n) => [n, num(initial[n] ?? 0)])),
+    Object.fromEntries(
+      names.map((n) => [
+        n,
+        new f.NumberField({
+          required: true,
+          nullable: false,
+          initial: initial[n] ?? 0,
+          min: 0,
+          ...(max === null ? {} : { max }),
+        }),
+      ]),
+    ),
   )
 
 /** The five senses through which a hazard makes its presence felt. */

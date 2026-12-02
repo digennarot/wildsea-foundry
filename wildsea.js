@@ -4,10 +4,11 @@ import {
   loadHandlebarsPartials,
 } from './system/preload.js'
 import WildseaActor from './system/actor.js'
-import { addDiceColor, readPool, rollPool } from './system/dice.js'
+import { addDiceColor, postRollCard, readPool, rollPool } from './system/dice.js'
 import WildseaAspectSheet from './system/sheets/aspect.js'
 import WildseaAttributeSheet from './system/sheets/attribute.js'
 import WildseaDicePool from './system/applications/dice_pool.js'
+import WildseaCharacterGenerator from './system/applications/character_generator.js'
 import WildseaItem from './system/item.js'
 import WildseaJournalSheet from './system/sheets/journal.js'
 import WildseaPlayerSheet from './system/sheets/player.js'
@@ -46,14 +47,13 @@ Hooks.once('init', () => {
   CONFIG.wildsea = WILDSEA
   CONFIG.ActiveEffect.legacyTransferral = false
   // dice pools, also used by the ship combat companion module
-  game.wildsea = { dice: { readPool, rollPool } }
+  game.wildsea = { dice: { readPool, rollPool, postRollCard } }
 
   WildseaTracks.setup()
   WildseaFocus.setup()
   WildseaDiceTray.setup()
   setupCinema()
   setupNaval()
-
   loadHandlebarsPartials()
   loadHandlebarsHelpers()
   setupEnrichers()
@@ -124,6 +124,28 @@ Hooks.on('getSceneControlButtons', (controls) => {
     button: true,
     onChange: () => game.wildsea.dicePool?.toggle(),
   }
+})
+
+Hooks.on('renderActorDirectory', (_directory, html) => {
+  const root = html instanceof HTMLElement ? html : html?.[0]
+  if (!root || root.querySelector('.wildsea-create-wizard')) return
+  const createButton = root.querySelector(
+    '[data-action="createEntry"], .create-entry',
+  )
+  if (!createButton) return
+
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'create-entry wildsea-create-wizard'
+  const icon = document.createElement('i')
+  icon.className = 'fa-solid fa-wand-magic-sparkles'
+  const label = document.createElement('span')
+  label.textContent = game.i18n.localize('wildsea.GENERATOR.directoryButton')
+  button.append(icon, label)
+  button.addEventListener('click', () =>
+    new WildseaCharacterGenerator().render({ force: true }),
+  )
+  createButton.after(button)
 })
 
 Hooks.once('diceSoNiceReady', (dice3d) => {

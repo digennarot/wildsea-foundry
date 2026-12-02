@@ -3,6 +3,7 @@ import { dieFace } from './dice.js'
 
 export const loadHandlebarsPartials = () => {
   const partials = [
+    'systems/wildsea/templates/applications/character_generator_rank.hbs',
     'systems/wildsea/templates/applications/tracks/track.hbs',
     'systems/wildsea/templates/shared/aspect.hbs',
     'systems/wildsea/templates/shared/aspects.hbs',
@@ -11,6 +12,7 @@ export const loadHandlebarsPartials = () => {
     'systems/wildsea/templates/shared/effects.hbs',
     'systems/wildsea/templates/shared/number_field.hbs',
     'systems/wildsea/templates/shared/rating_mods.hbs',
+    'systems/wildsea/templates/shared/roll_tray.hbs',
     'systems/wildsea/templates/shared/select_field.hbs',
     'systems/wildsea/templates/shared/slim_item.hbs',
     'systems/wildsea/templates/shared/text_field.hbs',

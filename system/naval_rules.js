@@ -43,6 +43,11 @@ export const shipRatingDice = (ratings) =>
     }),
   )
 
+// A base track roll costs the track a box on a conflict (the ship gets
+// through) and on a disaster (it does not); a triumph costs nothing
+export const ratingMarks = (outcome) =>
+  outcome === 'conflict' || outcome === 'disaster' ? 1 : 0
+
 export const damageTypeOptions = () =>
   Object.fromEntries(
     WILDSEA.damageTypes.map((type) => [type, `wildsea.DAMAGE.${type}`]),

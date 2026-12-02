@@ -1,0 +1,21 @@
+<header class="generator-header">
+  <div class="generator-title">
+    <h2>{{title}}</h2>
+    <button type="button" class="icon" data-action="suggestAll" title="{{localize 'wildsea.GENERATOR.suggestAll'}}">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      {{localize "wildsea.GENERATOR.suggestAll"}}
+    </button>
+  </div>
+  <nav class="generator-steps" aria-label="{{localize 'wildsea.GENERATOR.steps'}}">
+    {{#each steps}}
+      <button type="button" data-action="goToStep" data-step="{{index}}" class="{{#if active}}active{{/if}} {{#if complete}}complete{{/if}}" aria-current="{{#if active}}step{{/if}}">
+        <span>{{number}}</span>{{label}}
+      </button>
+    {{/each}}
+  </nav>
+  <div class="generator-budgets" aria-live="polite">
+    {{#each budgets}}
+      <span class="{{#if complete}}complete{{/if}}"><strong>{{label}}</strong> {{spent}}/{{total}}</span>
+    {{/each}}
+  </div>
+</header>

@@ -9,6 +9,7 @@
             {{> "systems/wildsea/templates/shared/text_field.hbs" field="system.tags" label="wildsea.tags" value=system.tags}}
             {{> "systems/wildsea/templates/shared/select_field.hbs" field="system.type" label="wildsea.type" value=system.type includeEmpty=true selectOptions=config.resourceTypes}}
           </div>
+          <label><input type="checkbox" name="system.used" {{#if system.used}}checked{{/if}} /> {{localize "wildsea.QUICKROLL.used"}}</label>
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ const app =
 const skip = !existsSync(`${app}/common/data/fields.mjs`) && 'no Foundry install'
 
 let M = {}
+let CharacterDraftModel
 if (!skip) {
   const core = (p) => import(pathToFileURL(`${app}/common/${p}`).href)
   await core('primitives/_module.mjs') // Array#filterJoin & co., used by core
@@ -24,13 +25,80 @@ if (!skip) {
     },
   }
   M = await import('../system/data/models.js')
+  const draftModel = await import('../system/data/character-draft.js')
+  CharacterDraftModel = draftModel.CharacterDraftModel
 }
 
 test('a new player gets every rank, Low Sour at 3', { skip }, () => {
   const p = new M.PlayerModel({})
   assert.equal(p.languages.lowSour, 3)
   assert.equal(p.skills.wavewalk, 0)
+  assert.equal(p.appearance, '')
   assert.deepEqual(p.drives, [])
+})
+
+test('player data models clamp edges and skill or language ranks to legal maxima', { skip }, () => {
+  const p = new M.PlayerModel({
+    edges: { grace: 3 },
+    skills: { brace: 5 },
+    languages: { lowSour: 5 },
+  })
+  assert.equal(p.edges.grace, 1)
+  assert.equal(p.skills.brace, 3)
+  assert.equal(p.languages.lowSour, 3)
+})
+
+test('a character draft blocks allocations beyond each starting budget', { skip }, () => {
+  const draft = new CharacterDraftModel()
+  for (const edge of ['grace', 'iron', 'instinct'])
+    assert.equal(draft.adjustRank('edges', edge, 1), true)
+  assert.equal(draft.adjustRank('edges', 'sharps', 1), false)
+
+  for (const skill of ['brace', 'break', 'concoct', 'cook']) {
+    assert.equal(draft.adjustRank('skills', skill, 1), true)
+    assert.equal(draft.adjustRank('skills', skill, 1), true)
+  }
+  assert.equal(draft.rankSpent, 8)
+  assert.equal(draft.adjustRank('languages', 'cthonic', 1), false)
+  assert.equal(draft.adjustRank('languages', 'lowSour', -1), false)
+})
+
+test('a Novice cannot start a language above rank 2, a Wolf of the Wildsea can reach 3', { skip }, () => {
+  const novice = new CharacterDraftModel()
+  assert.equal(novice.adjustRank('languages', 'cthonic', 1), true)
+  assert.equal(novice.adjustRank('languages', 'cthonic', 1), true)
+  assert.equal(novice.adjustRank('languages', 'cthonic', 1), false)
+
+  const wolf = new CharacterDraftModel({ mode: 'veteran' })
+  for (let rank = 0; rank < 3; rank++)
+    assert.equal(wolf.adjustRank('languages', 'cthonic', 1), true)
+  assert.equal(wolf.languages.cthonic, 3)
+
+  const illegal = new CharacterDraftModel()
+  illegal.updateSource({ languages: { ...illegal.languages, saprekk: 3 } })
+  const registry = {
+    backgroundFor: () => null,
+    aspectOptions: () => [],
+    resourceOptions: () => [],
+    driveOptions: () => [],
+  }
+  assert.ok(illegal.validateDraft(registry).includes('ranks'))
+})
+
+test('a draft requires the free third rank in Low Sour', { skip }, () => {
+  const draft = new CharacterDraftModel()
+  draft.updateSource({ languages: { ...draft.languages, lowSour: 2 } })
+  assert.equal(draft.rankSpent, 0)
+  assert.ok(
+    draft
+      .validateDraft({
+        backgroundFor: () => null,
+        aspectOptions: () => [],
+        resourceOptions: () => [],
+        driveOptions: () => [],
+      })
+      .includes('ranks'),
+  )
 })
 
 test('the old "conconct" skill moves to concoct', { skip }, () => {
@@ -68,4 +136,15 @@ test('hazard senses and raider ratings survive', { skip }, () => {
   const r = new M.RaiderModel({})
   assert.equal(r.ratings.depth.max, 3)
   assert.equal(r.damageMode, 'equal')
+})
+
+test('resources default to unused and retain their used state', { skip }, () => {
+  assert.equal(new M.ResourceModel({}).used, false)
+  assert.equal(new M.ResourceModel({ used: true }).toObject().used, true)
+})
+
+test('new aspects and temporary tracks use their creation track lengths', { skip }, () => {
+  assert.equal(new M.AspectModel({}).track.max, 5)
+  assert.equal(new M.TemporaryTrackModel({}).track.max, 2)
+  assert.equal(new M.AttributeModel({ type: 'aspect' }).track.max, 0)
 })
