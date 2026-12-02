@@ -1045,8 +1045,8 @@ a.inline-roll {
   align-items: center;
   gap: 0.3rem;
   padding: 0.35rem;
-  background: #e8e8dc;
-  border: 1px solid #626256;
+  background: #17160f;
+  border: 1px solid @yellow;
 }
 
 .wildsea-sheet .sheet-roll-tray button,
@@ -1057,12 +1057,116 @@ a.inline-roll {
   line-height: 1.5;
 }
 
+.wildsea-sheet.actor .window-content,
+.wildsea-sheet.actor .wildsea {
+  background: #17160f;
+  color: @white;
+}
+
+.wildsea-sheet.actor .wildsea {
+  background: #17160f;
+  color: @white;
+
+  input,
+  select {
+    background: #2e2c20;
+    color: @white;
+  }
+
+  button,
+  form button {
+    background: @mid-bg;
+    color: @white;
+  }
+
+  h2.corners.dark,
+  h3.light,
+  h3.mid,
+  h3.dark {
+    background: #17160f;
+    color: @yellow;
+  }
+
+  table {
+    color: @white;
+
+    thead {
+      background: #17160f;
+      color: @yellow;
+      border-bottom-color: @yellow;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #626256;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #2e2c20;
+    }
+  }
+
+  .bordered,
+  .aspect,
+  .mire,
+  .slim-item,
+  #resources .item,
+  .light-transparent {
+    background: #626256;
+    border-color: @yellow;
+    color: @white;
+  }
+
+  .border-slim {
+    border-color: @yellow;
+  }
+
+  .slim-list .slim-item,
+  .aspect p,
+  .drawer,
+  .description {
+    color: @white;
+  }
+
+  .description {
+    border-color: @yellow;
+  }
+
+  a,
+  a.content-link,
+  a.inline-roll,
+  label,
+  .text-mid,
+  .text-light,
+  .text-light-transparent {
+    color: @white;
+  }
+
+  .bordered {
+    border-color: @light-bg;
+  }
+
+  ul.track li {
+    border-color: @yellow;
+
+    &.checked,
+    &.burned {
+      background-color: @yellow;
+    }
+  }
+}
+
+.wildsea-sheet.actor .window-header {
+  background: #17160f;
+  color: @yellow;
+  border-bottom: 1px solid @yellow;
+}
+
 .wildsea-sheet .roll-selected {
-  background: #e3c66e;
-  color: #242319;
-  box-shadow: 0 0 5px #ad832d;
+  background: @yellow;
+  color: #17160f;
+  box-shadow: 0 0 5px @yellow;
 }
 
 .wildsea-sheet .roll-linked {
-  outline: 2px solid #ad832d;
+  outline: 2px solid @yellow;
 }

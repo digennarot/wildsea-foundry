@@ -1,5 +1,10 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.28
+
+- Character generator: descriptions are now shown directly on background, aspect, resource, drive and mire cards
+- Character and actor sheets: unified with the guided generator's dark, gold and grey palette
+
 ## v0.2.27
 
 - Character generator: a search field filters the options of each step (accents ignored), and hovering or focusing an option shows its description in a tooltip

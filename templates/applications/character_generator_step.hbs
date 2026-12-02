@@ -39,6 +39,7 @@
               <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
                 <button type="button" data-action="selectBackground" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}">
                   <strong>{{name}}</strong>
+                  {{#if summary}}<span>{{summary}}</span>{{/if}}
                 </button>
               </div>
             {{/each}}
@@ -90,6 +91,7 @@
           <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-meta="{{trackSummary}}" data-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="aspects" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}} <small>{{trackSummary}}</small></strong>
+              {{#if description}}<span>{{description}}</span>{{/if}}
             </button>
           </div>
         {{else}}
@@ -114,6 +116,7 @@
           <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-meta="{{typeLabel}}{{#if tags}} · {{tags}}{{/if}}" data-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="resources" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong><span>{{typeLabel}}{{#if tags}} · {{tags}}{{/if}}</span>
+              {{#if description}}<span>{{description}}</span>{{/if}}
             </button>
           </div>
         {{else}}
@@ -139,6 +142,7 @@
           <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="drives" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong>
+              {{#if description}}<span>{{description}}</span>{{/if}}
             </button>
           </div>
         {{/each}}
@@ -149,6 +153,7 @@
           <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="mires" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong>
+              {{#if description}}<span>{{description}}</span>{{/if}}
             </button>
           </div>
         {{/each}}

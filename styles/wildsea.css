@@ -1924,8 +1924,8 @@ a.inline-roll.unstyled {
   align-items: center;
   gap: 0.3rem;
   padding: 0.35rem;
-  background: #e8e8dc;
-  border: 1px solid #626256;
+  background: #17160f;
+  border: 1px solid #f8a923;
 }
 .wildsea-sheet .sheet-roll-tray button,
 .wildsea-sheet .roll-bonus {
@@ -1934,11 +1934,93 @@ a.inline-roll.unstyled {
   padding: 0 0.35rem;
   line-height: 1.5;
 }
+.wildsea-sheet.actor .window-content,
+.wildsea-sheet.actor .wildsea {
+  background: #17160f;
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea input,
+.wildsea-sheet.actor .wildsea select {
+  background: #2e2c20;
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea table {
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea table thead {
+  background: #17160f;
+  color: #f8a923;
+  border-bottom-color: #f8a923;
+}
+.wildsea-sheet.actor .wildsea table tbody tr:nth-child(odd) {
+  background: #626256;
+}
+.wildsea-sheet.actor .wildsea table tbody tr:nth-child(even) {
+  background: #2e2c20;
+}
+.wildsea-sheet.actor .wildsea button,
+.wildsea-sheet.actor .wildsea form button {
+  background: #626256;
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea h2.corners.dark,
+.wildsea-sheet.actor .wildsea h3.light,
+.wildsea-sheet.actor .wildsea h3.mid,
+.wildsea-sheet.actor .wildsea h3.dark {
+  background: #17160f;
+  color: #f8a923;
+}
+.wildsea-sheet.actor .wildsea .bordered,
+.wildsea-sheet.actor .wildsea .aspect,
+.wildsea-sheet.actor .wildsea .mire,
+.wildsea-sheet.actor .wildsea .slim-item,
+.wildsea-sheet.actor .wildsea #resources .item,
+.wildsea-sheet.actor .wildsea .light-transparent {
+  background: #626256;
+  border-color: #f8a923;
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea .bordered {
+  border-color: #858778;
+}
+.wildsea-sheet.actor .wildsea .border-slim {
+  border-color: #f8a923;
+}
+.wildsea-sheet.actor .wildsea .slim-list .slim-item,
+.wildsea-sheet.actor .wildsea .aspect p,
+.wildsea-sheet.actor .wildsea .drawer,
+.wildsea-sheet.actor .wildsea .description {
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea .description {
+  border-color: #f8a923;
+}
+.wildsea-sheet.actor .wildsea a,
+.wildsea-sheet.actor .wildsea a.content-link,
+.wildsea-sheet.actor .wildsea a.inline-roll,
+.wildsea-sheet.actor .wildsea label,
+.wildsea-sheet.actor .wildsea .text-mid,
+.wildsea-sheet.actor .wildsea .text-light,
+.wildsea-sheet.actor .wildsea .text-light-transparent {
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea ul.track li {
+  border-color: #f8a923;
+}
+.wildsea-sheet.actor .wildsea ul.track li.checked,
+.wildsea-sheet.actor .wildsea ul.track li.burned {
+  background-color: #f8a923;
+}
+.wildsea-sheet.actor .window-header {
+  background: #17160f;
+  color: #f8a923;
+  border-bottom: 1px solid #f8a923;
+}
 .wildsea-sheet .roll-selected {
-  background: #e3c66e;
-  color: #242319;
-  box-shadow: 0 0 5px #ad832d;
+  background: #f8a923;
+  color: #17160f;
+  box-shadow: 0 0 5px #f8a923;
 }
 .wildsea-sheet .roll-linked {
-  outline: 2px solid #ad832d;
+  outline: 2px solid #f8a923;
 }
