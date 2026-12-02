@@ -38,7 +38,10 @@ export const readPool = (rolled, cut, { desperate = false } = {}) => {
   const byValue = rolled
     .map((value, index) => ({ value, index }))
     .sort((a, b) => b.value - a.value)
-  const cutIndexes = new Set(byValue.slice(0, cut).map((die) => die.index))
+  // a negative cut would slice from the end and cut all but the lowest die
+  const cutIndexes = new Set(
+    byValue.slice(0, Math.max(0, cut)).map((die) => die.index),
+  )
   const kept = rolled.filter((_value, index) => !cutIndexes.has(index))
 
   const highest = Math.max(...kept)
@@ -95,7 +98,8 @@ export const rollPool = async (dicePool) => {
     (dicePool.advantageDice || 0) +
     (dicePool.ratingDice || 0)
 
-  dicePool.cut = parseInt(dicePool.cut) || 0
+  // forms let a negative cut through: with no dice it would roll "0d6"
+  dicePool.cut = Math.max(0, parseInt(dicePool.cut) || 0)
 
   const zeroDice = isDesperate(totalDice, dicePool.cut)
   const cut = zeroDice ? 0 : dicePool.cut

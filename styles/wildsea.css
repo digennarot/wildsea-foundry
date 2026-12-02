@@ -588,9 +588,6 @@ a.inline-roll.unstyled {
 .wildsea .description .editor .editor-content {
   min-height: var(--editor-height);
 }
-.wildsea .description .editor .tox.tox-tinymce {
-  min-height: var(--editor-height);
-}
 .wildsea .description.short {
   --editor-height: calc(8rem / 2);
 }

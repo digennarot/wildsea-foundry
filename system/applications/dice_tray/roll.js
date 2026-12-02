@@ -1,4 +1,4 @@
-import { cardDice, isDesperate, readPool } from '../../dice.js'
+import { isDesperate, rollPool } from '../../dice.js'
 import { clamp, renderTemplate } from '../../helpers.js'
 
 // Roll types that have their own results table in the rulebook.
@@ -26,16 +26,11 @@ export const rollTray = async ({
   if (!CONTEXTS.includes(context)) context = 'action'
 
   const desperate = noPool || isDesperate(dice, cut)
-  const count = desperate ? 1 : dice
   const appliedCut = desperate ? 0 : cut
 
-  const roll = await new Roll(`${count}d6`).evaluate()
-  const rolled = roll.dice[0].results.map((result) => result.result)
-  const { cutIndexes, highest, twist, topIndex, outcome } = readPool(
-    rolled,
-    appliedCut,
-    { desperate },
-  )
+  // the same roll as the sheets and the dice pool; "no pool" is zero dice
+  const [roll, { dice: cardDice, total, twist, resultText: outcome }] =
+    await rollPool(noPool ? { ratingDice: 0 } : { ratingDice: dice, cut })
 
   const i18n = game.i18n
   const key = `wildsea.TRAY.CONTEXTS.${context}`
@@ -55,10 +50,10 @@ export const rollTray = async ({
     'systems/wildsea/templates/chat/roll.hbs',
     {
       title: i18n.localize(`${key}.title`),
-      displayFormula: `${count}d6`,
-      dice: cardDice(rolled, cutIndexes, topIndex),
+      displayFormula: `${desperate ? 1 : dice}d6`,
+      dice: cardDice,
       notes: notes.join(' · '),
-      total: highest,
+      total,
       resultText: outcome,
       outcomeText: i18n.localize(`${key}.${outcome}`),
       twist,

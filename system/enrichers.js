@@ -29,18 +29,21 @@ const enrichTrack = async (match) => {
     foundry.utils.mergeObject(container.dataset, { tooltip })
   }
 
-  container.innerHTML = `<a class="label">${trackLabel}</a> <span class="slots">${track.render()}</span>`
+  // the label comes from text anyone may write (&lt; arrives here as <)
+  container.innerHTML = `<a class="label">${Handlebars.escapeExpression(trackLabel)}</a> <span class="slots">${track.render()}</span>`
   return container
 }
 
 const enrichItem = async (match) => {
   const [_m, uuid, name] = match
   const item = await fromUuid(uuid)
-  const itemName = name ?? item?.name ?? uuid
+  // uuid and name come from text anyone may write (&lt; arrives here as <)
+  const escape = Handlebars.escapeExpression
+  const itemName = escape(name ?? item?.name ?? uuid)
 
   const container = document.createElement('div')
   container.className = 'wildsea-item'
-  let html = `@UUID[${uuid}]{${itemName}}`
+  let html = `@UUID[${escape(uuid)}]{${itemName}}`
 
   if (item) {
     const traits = []
