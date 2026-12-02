@@ -1,36 +1,30 @@
-import { WILDSEA } from '../config.js'
 import { damageTypeOptions } from '../naval_rules.js'
-import WildseaAspectSheet from './aspect.js'
+import WildseaItemSheet from './item.js'
+
+const LISTS = ['resistances', 'weaknesses', 'immunities']
 
 // A part of a raider's ship or crew, damaged on its own track
 // ("Parte della Ciurma, Parte della Nave")
-export default class WildseaShipPartSheet extends WildseaAspectSheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/ship_part.hbs`
-  }
+export default class WildseaShipPartSheet extends WildseaItemSheet {
+  static DEFAULT_OPTIONS = { position: { height: 520 } }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      height: 520,
-    })
-  }
+  static PARTS = WildseaItemSheet.part('ship_part.hbs')
 
-  async getData() {
-    const context = await super.getData()
-
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
     context.damageTypes = damageTypeOptions()
-    context.damageLists = ['resistances', 'weaknesses', 'immunities'].map(
-      (key) => ({ key, selected: this.item.system[key] || [] }),
-    )
-
+    context.damageLists = LISTS.map((key) => ({
+      key,
+      selected: this.item.system[key],
+    }))
     return context
   }
 
   // An emptied multiple select is left out of the form data
-  _getSubmitData(updateData) {
-    const data = super._getSubmitData(updateData)
-    for (const key of ['resistances', 'weaknesses', 'immunities'])
-      data[`system.${key}`] ??= []
+  _prepareSubmitData(event, form, formData, updateData) {
+    const data = super._prepareSubmitData(event, form, formData, updateData)
+    data.system ??= {}
+    for (const key of LISTS) data.system[key] ??= []
     return data
   }
 }

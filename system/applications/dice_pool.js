@@ -1,5 +1,6 @@
 import { WILDSEA } from '../config.js'
 import * as Dice from '../dice.js'
+import { renderTemplate } from '../helpers.js'
 
 const blankPool = {
   edge: '',
@@ -8,125 +9,96 @@ const blankPool = {
   cut: 0,
 }
 
-export default class WildseaDicePool extends FormApplication {
-  constructor() {
-    super()
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
+
+// The player's dice pool: an edge, a skill or language, advantage and cut,
+// rolled for the user's own character
+export default class WildseaDicePool extends HandlebarsApplicationMixin(
+  ApplicationV2,
+) {
+  constructor(options) {
+    super(options)
     this.dicePool = { ...blankPool }
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      id: 'user-dice-pool',
-      template: 'systems/wildsea/templates/applications/dice_pool.hbs',
-      title: game.i18n.localize('wildsea.dicePoolTitle'),
-      width: 400,
-      height: 'auto',
-      resizable: false,
-      closeOnSubmit: false,
-      submitOnClose: false,
+  static DEFAULT_OPTIONS = {
+    id: 'user-dice-pool',
+    tag: 'form',
+    classes: ['wildsea-sheet'],
+    window: { title: 'wildsea.dicePoolTitle' },
+    position: { width: 400, height: 'auto' },
+    form: {
+      handler: function (_event, _form, formData) {
+        this.dicePool = { ...this.dicePool, ...formData.object }
+      },
       submitOnChange: true,
-    })
+      closeOnSubmit: false,
+    },
+    actions: {
+      roll: function () {
+        this.doRoll({ ...this.dicePool })
+        this.dicePool = { ...blankPool }
+        return this.close()
+      },
+      cancel: function () {
+        return this.close()
+      },
+    },
   }
 
-  async getData() {
-    const context = { ...this.dicePool }
-    context.config = WILDSEA
+  static PARTS = {
+    form: { template: 'systems/wildsea/templates/applications/dice_pool.hbs' },
+  }
 
-    this.actor = game.user.character?.uuid
-      ? await fromUuid(game.user.character?.uuid)
-      : null
-
+  _canRender(options) {
+    super._canRender(options)
+    this.actor = game.user.character
     if (!this.actor) {
-      const error = game.i18n.localize('wildsea.userNotFound')
-      ui.notifications.error(error)
-      // throw new Error(error)
-      game.user.sheet.render(true)
-      return
+      ui.notifications.error(game.i18n.localize('wildsea.userNotFound'))
+      game.user.sheet.render({ force: true })
+      return false
     }
+    // shown by Foundry as a warning, and the pool stays closed
+    if (!this.actor.isOwner)
+      throw new Error(game.i18n.localize('wildsea.userNotPermitted'))
+  }
 
-    if (!this.actor.isOwner) {
-      const error = game.i18n.localize('wildsea.userNotPermitted')
-      ui.notifications.error(error)
-      throw new Error(error)
-    }
-
-    const edgeOptions = {}
-    for (const edge of WILDSEA.edges) {
-      edgeOptions[edge] = game.i18n.format('wildsea.diceRating', {
-        label: game.i18n.localize(`wildsea.${edge}`),
-        value: this.actor.system.edges[edge] || 0,
+  async _prepareContext(options) {
+    const context = { ...this.dicePool, config: WILDSEA }
+    const system = this.actor.system
+    const option = (key, value) =>
+      game.i18n.localize('wildsea.diceRating', {
+        label: game.i18n.localize(`wildsea.${key}`),
+        value: value || 0,
       })
-    }
-    context.edgeOptions = edgeOptions
 
-    const skillOptions = {}
-    for (const skill of WILDSEA.skills) {
-      skillOptions[`skills.${skill}`] = game.i18n.format('wildsea.diceRating', {
-        label: game.i18n.localize(`wildsea.${skill}`),
-        value: this.actor.system.skills[skill] || 0,
-      })
-    }
-    context.skillOptions = skillOptions
-
-    const languageOptions = {}
-    for (const language of WILDSEA.languages) {
-      languageOptions[`languages.${language}`] = game.i18n.format(
-        'wildsea.diceRating',
-        {
-          label: game.i18n.localize(`wildsea.${language}`),
-          value: this.actor.system.languages[language] || 0,
-        },
-      )
-    }
-    context.languageOptions = languageOptions
-
+    context.edgeOptions = Object.fromEntries(
+      WILDSEA.edges.map((e) => [e, option(e, system.edges[e])]),
+    )
+    context.skillOptions = Object.fromEntries(
+      WILDSEA.skills.map((s) => [`skills.${s}`, option(s, system.skills[s])]),
+    )
+    context.languageOptions = Object.fromEntries(
+      WILDSEA.languages.map((l) => [
+        `languages.${l}`,
+        option(l, system.languages[l]),
+      ]),
+    )
     context.advantageOptions = Object.fromEntries(
       [0, 1, 2].map((n) => [n, `+${n}d`]),
     )
-
     return context
   }
 
-  activateListeners(html) {
-    html.find('.submit').click(this.handleSubmit.bind(this))
-    html.find('.cancel').click(this.handleCancel.bind(this))
-
-    super.activateListeners(html)
-  }
-
   async toggle() {
-    if (!this.rendered) {
-      await this.render(true)
-    } else {
-      this.close()
-    }
-  }
-
-  _updateObject(event, formData) {
-    event.preventDefault()
-    this.dicePool = {
-      ...this.dicePool,
-      ...formData,
-    }
-  }
-
-  handleSubmit(event) {
-    event.preventDefault()
-    this.doRoll({ ...this.dicePool })
-    this.close()
-    this.dicePool = { ...blankPool }
-  }
-
-  handleCancel(event) {
-    event.preventDefault()
-    this.close()
+    return this.rendered ? this.close() : this.render({ force: true })
   }
 
   async doRoll(dicePool) {
     const system = this.actor.system
 
     dicePool.edgeDice = system.edges[dicePool.edge] || 0
-    const [skillType, skillKey] = dicePool.skillLanguage.split('.')
+    const [skillType, skillKey] = (dicePool.skillLanguage || '').split('.')
     dicePool.skillType = skillType.slice(0, -1)
     dicePool.skillKey = skillKey
     dicePool.skillDice = system[skillType]?.[skillKey] || 0
@@ -135,13 +107,12 @@ export default class WildseaDicePool extends FormApplication {
     const [roll, outcome] = await Dice.rollPool(dicePool)
 
     const chatData = {
-      user: game.user._id,
+      author: game.user.id,
       speaker: ChatMessage.getSpeaker(),
       content: await renderTemplate(
         'systems/wildsea/templates/chat/roll.hbs',
         outcome,
       ),
-      roll,
       rolls: [roll],
       sound: CONFIG.sounds.dice,
     }
@@ -150,16 +121,16 @@ export default class WildseaDicePool extends FormApplication {
 
   async setEdge(edge) {
     this.dicePool.edge = edge
-    this.render(true)
+    return this.render({ force: true })
   }
 
   async setSkill(skill) {
     this.dicePool.skillLanguage = `skills.${skill}`
-    this.render(true)
+    return this.render({ force: true })
   }
 
   async setLanguage(language) {
     this.dicePool.skillLanguage = `languages.${language}`
-    this.render(true)
+    return this.render({ force: true })
   }
 }

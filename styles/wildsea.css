@@ -72,12 +72,14 @@ a.inline-roll.unstyled {
 .locked-tooltip.link-matches a.content-link i {
   color: #858778;
 }
-.window-app .window-content {
+.window-app .window-content,
+.wildsea-sheet .window-content {
   background: #f9f9f9;
   font-family: 'Merriweather', serif;
   font-size: 0.8rem;
 }
-.window-app .window-header {
+.window-app .window-header,
+.wildsea-sheet .window-header {
   font-family: 'Teko', sans-serif;
   text-transform: uppercase;
 }
@@ -212,38 +214,38 @@ a.inline-roll.unstyled {
   border: none;
   border-radius: 0;
 }
-.dialog-content form.wildsea {
+.dialog-content .wildsea {
   margin-bottom: 0.5rem;
   font-family: 'Merriweather', serif;
 }
-.dialog-content form.wildsea label {
+.dialog-content .wildsea label {
   font-variant: small-caps;
 }
-.dialog-content form.wildsea h4 {
+.dialog-content .wildsea h4 {
   font-family: 'Teko', sans-serif;
   text-transform: uppercase;
   font-size: 1rem;
 }
-.dialog-content form.wildsea p {
+.dialog-content .wildsea p {
   font-size: 0.8rem;
 }
-.dialog-content form.wildsea input[type='text'],
-.dialog-content form.wildsea input[type='number'],
-.dialog-content form.wildsea input[type='password'],
-.dialog-content form.wildsea input[type='date'],
-.dialog-content form.wildsea input[type='time'],
-.dialog-content form.wildsea input[type='search'] {
+.dialog-content .wildsea input[type='text'],
+.dialog-content .wildsea input[type='number'],
+.dialog-content .wildsea input[type='password'],
+.dialog-content .wildsea input[type='date'],
+.dialog-content .wildsea input[type='time'],
+.dialog-content .wildsea input[type='search'] {
   clip-path: polygon(0 0.5rem, 0.5rem 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1.5rem) 100%, 0 100%);
   border: none;
   background: #e2e2df;
   padding: 0 0.5rem;
 }
-.dialog-content form.wildsea input[type='text']:focus,
-.dialog-content form.wildsea input[type='number']:focus,
-.dialog-content form.wildsea input[type='password']:focus,
-.dialog-content form.wildsea input[type='date']:focus,
-.dialog-content form.wildsea input[type='time']:focus,
-.dialog-content form.wildsea input[type='search']:focus {
+.dialog-content .wildsea input[type='text']:focus,
+.dialog-content .wildsea input[type='number']:focus,
+.dialog-content .wildsea input[type='password']:focus,
+.dialog-content .wildsea input[type='date']:focus,
+.dialog-content .wildsea input[type='time']:focus,
+.dialog-content .wildsea input[type='search']:focus {
   box-shadow: none;
 }
 .wildsea {
@@ -755,12 +757,6 @@ a.inline-roll.unstyled {
   font-family: 'Merriweather', serif;
   font-size: 0.8rem;
 }
-.chat-message .message-content .wildsea .dice-roll .dice-tooltip {
-  display: none;
-}
-.chat-message .message-content .wildsea .dice-roll.expanded .dice-tooltip {
-  display: block;
-}
 .chat-message.ic .message-header .message-sender {
   background: #626256;
 }
@@ -777,11 +773,6 @@ a.inline-roll.unstyled {
   border: none;
   box-shadow: none;
   margin-bottom: 0.25rem;
-}
-.dice-tooltip .dice-rolls .roll.cut {
-  opacity: 0.7;
-  color: #bb434e;
-  filter: sepia(0.5) hue-rotate(-60deg);
 }
 .sheet.journal-entry .journal-entry-content,
 .prosemirror .editor-container {
@@ -1331,18 +1322,56 @@ a.inline-roll.unstyled {
 .focus-panel .focus-actions button:hover {
   opacity: 1;
 }
+.die-face {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: 14%;
+  border-radius: 22%;
+  background: var(--die, #626256);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.die-face .pip {
+  width: 72%;
+  height: 72%;
+  place-self: center;
+  border-radius: 50%;
+  background: var(--pip, #f9f9f9);
+}
+.die-face .r1 {
+  grid-row: 1;
+}
+.die-face .r2 {
+  grid-row: 2;
+}
+.die-face .r3 {
+  grid-row: 3;
+}
+.die-face .c1 {
+  grid-column: 1;
+}
+.die-face .c2 {
+  grid-column: 2;
+}
+.die-face .c3 {
+  grid-column: 3;
+}
 .wildsea-dice-tray {
   position: fixed;
   z-index: var(--z-index-ui);
-  width: 18rem;
+  width: 19rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0 0.35rem 0.35rem;
-  border-radius: 0.25rem;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0.5rem;
+  border: 1px solid #4a4939;
+  border-radius: 0.4rem;
   background: #2e2c20;
   color: #f9f9f9;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
   pointer-events: all;
   font-family: 'Merriweather', serif;
   font-size: 0.8rem;
@@ -1351,16 +1380,16 @@ a.inline-roll.unstyled {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0 -0.35rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 0.25rem 0.25rem 0 0;
+  margin: 0 -0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.4rem 0.4rem 0 0;
   background: #626256;
   cursor: grab;
   user-select: none;
   touch-action: none;
   font-family: 'Teko', sans-serif;
   text-transform: uppercase;
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 .wildsea-dice-tray .tray-handle:active {
   cursor: grabbing;
@@ -1368,42 +1397,50 @@ a.inline-roll.unstyled {
 .wildsea-dice-tray button {
   margin: 0;
   color: #f9f9f9;
-  background: #626256;
-  border: 1px solid #858778;
-  border-radius: 0.25rem;
+  background: #3b3a29;
+  border: 1px solid #5a5946;
+  border-radius: 0.4rem;
   cursor: pointer;
 }
 .wildsea-dice-tray button:hover:not(:disabled) {
-  background: #858778;
+  background: #4a4935;
+}
+.wildsea-dice-tray button:focus-visible {
+  outline: 2px solid #f8a923;
+  outline-offset: 2px;
 }
 .wildsea-dice-tray button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 .wildsea-dice-tray .tray-dice {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.25rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
 }
 .wildsea-dice-tray .tray-die {
-  height: 2rem;
-  font-size: 1.4rem;
-  line-height: 1;
-  opacity: 0.55;
+  --die: #626256;
+  aspect-ratio: 1;
+  padding: 0.2rem;
+  opacity: 0.5;
+  transition: transform 0.12s;
+}
+.wildsea-dice-tray .tray-die:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
 .wildsea-dice-tray .tray-die.active {
   opacity: 1;
-  background: #858778;
+  border-color: #8c8b72;
 }
 .wildsea-dice-tray .tray-die.selected {
-  background: #f8a923;
+  --die: #2e2c20;
   border-color: #f8a923;
-  color: #2d2a2b;
+  box-shadow: inset 0 0 0 2px #f8a923;
 }
 .wildsea-dice-tray .tray-row {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 .wildsea-dice-tray .tray-label {
   font-weight: bold;
@@ -1411,141 +1448,239 @@ a.inline-roll.unstyled {
 .wildsea-dice-tray .tray-cut {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 .wildsea-dice-tray .tray-cut .tray-step {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
   padding: 0;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 .wildsea-dice-tray .tray-cut .tray-cut-value {
   min-width: 1rem;
   text-align: center;
-  font-weight: bold;
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.wildsea-dice-tray .tray-cut-marks {
+  display: flex;
+  gap: 2px;
+}
+.wildsea-dice-tray .tray-cut-marks i {
+  width: 0.35rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  background: #4a4939;
+}
+.wildsea-dice-tray .tray-cut-marks i.on {
+  background: #bb434e;
 }
 .wildsea-dice-tray .tray-context {
   flex: 1;
   min-width: 0;
-  height: 1.5rem;
+  height: 2.2rem;
 }
 .wildsea-dice-tray .tray-no-pool-label {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 .wildsea-dice-tray .tray-roll {
   flex: 1;
-  height: 1.75rem;
+  height: 2.6rem;
   background: #84966c;
   border-color: #84966c;
   font-family: 'Teko', sans-serif;
   text-transform: uppercase;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
-.wildsea-tray-roll {
+.wildsea-dice-tray .tray-roll:hover:not(:disabled) {
+  background: #84966c;
+  filter: brightness(1.1);
+}
+.wildsea-roll {
   --outcome: #bb434e;
-  --outcome-bg: rgba(187, 67, 78, 0.15);
+  --outcome-ink: #8e333b;
+  --outcome-bg: rgba(187, 67, 78, 0.14);
   overflow: hidden;
-  border: 2px solid var(--outcome);
-  border-radius: 0.25rem;
-}
-.wildsea-tray-roll.triumph {
-  --outcome: #84966c;
-  --outcome-bg: rgba(132, 150, 108, 0.2);
-}
-.wildsea-tray-roll.conflict {
-  --outcome: #f8a923;
-  --outcome-bg: rgba(248, 169, 35, 0.2);
-}
-.wildsea-tray-roll .tray-roll-header {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.25rem 0.5rem;
-  background: #2e2c20;
-  color: #f9f9f9;
-  font-family: 'Teko', sans-serif;
-  text-transform: uppercase;
-  font-size: 1.3rem;
-}
-.wildsea-tray-roll .tray-roll-header .tray-roll-formula {
-  opacity: 0.7;
-}
-.wildsea-tray-roll .tray-roll-dice {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0.5rem;
-  list-style: none;
-}
-.wildsea-tray-roll .tray-roll-die {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid #626256;
-  border-radius: 0.3rem;
+  border: 1px solid #c9c7b8;
+  border-radius: 0.35rem;
   background: #f9f9f9;
   color: #2d2a2b;
-  font-weight: bold;
-  font-size: 1.1rem;
 }
-.wildsea-tray-roll .tray-roll-die.top {
-  background: var(--outcome);
-  border-color: var(--outcome);
+.wildsea-roll.triumph {
+  --outcome: #84966c;
+  --outcome-ink: #4b553d;
+  --outcome-bg: rgba(132, 150, 108, 0.2);
+}
+.wildsea-roll.conflict {
+  --outcome: #f8a923;
+  --outcome-ink: #976105;
+  --outcome-bg: rgba(248, 169, 35, 0.2);
+}
+.wildsea-roll .roll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem 0.1rem;
+  background: #2e2c20;
   color: #f9f9f9;
 }
-.wildsea-tray-roll .tray-roll-die.cut {
-  background: #ccc;
-  border-style: dashed;
-  color: #888;
-  text-decoration: line-through;
-  opacity: 0.7;
-}
-.wildsea-tray-roll .tray-roll-notes {
-  margin: 0 0 0.35rem;
-  text-align: center;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-.wildsea-tray-roll .tray-roll-outcome {
-  padding: 0.35rem 0.5rem;
-  border-top: 1px solid var(--outcome);
-  background: var(--outcome-bg);
-  text-align: center;
-}
-.wildsea-tray-roll .tray-roll-outcome h3 {
+.wildsea-roll .roll-header h3 {
   margin: 0;
   border: none;
-  color: var(--outcome);
+  color: inherit;
   font-family: 'Teko', sans-serif;
-  font-size: 1.8rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  font-size: 1.4rem;
 }
-.wildsea-tray-roll .tray-roll-outcome p {
+.wildsea-roll .roll-header .roll-formula {
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.wildsea-roll .roll-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.4rem;
   margin: 0;
-  font-size: 0.8rem;
+  padding: 0.6rem 0.6rem 0.4rem;
+  list-style: none;
 }
-.wildsea-tray-roll .tray-roll-twist {
-  padding: 0.35rem 0.5rem;
+.wildsea-roll .roll-die {
+  --die: #626256;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  width: 2.1rem;
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #626256;
+}
+.wildsea-roll .roll-die .die-face {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.wildsea-roll .roll-die.top {
+  --die: #2e2c20;
+  width: 2.9rem;
+  color: var(--outcome-ink);
+}
+.wildsea-roll .roll-die.top .die-face {
+  width: 2.9rem;
+  height: 2.9rem;
+  filter: drop-shadow(0 3px 0 var(--outcome));
+}
+.wildsea-roll .roll-die.twin::after {
+  content: '';
+  width: 100%;
+  height: 0.25rem;
+  border-radius: 2px;
+  background: #a95c8d;
+}
+.wildsea-roll .roll-die.cut {
+  --die: #858778;
+  width: auto;
+  white-space: nowrap;
+}
+.wildsea-roll .roll-die.cut .die-face {
+  width: 1.6rem;
+  height: 1.6rem;
+  opacity: 0.55;
+  transform: rotate(-12deg);
+}
+.wildsea-roll .roll-die:not(.cut) + .cut {
+  margin-left: 0.4rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid #d6d4c6;
+}
+.wildsea-roll .roll-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.7rem;
+  margin: 0;
+  padding: 0 0.6rem 0.5rem;
+  font-size: 0.75rem;
+  color: #626256;
+}
+.wildsea-roll .roll-pool b {
+  color: #2d2a2b;
+}
+.wildsea-roll .roll-pool:not(:has(span)) {
+  display: none;
+}
+.wildsea-roll .roll-notes {
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-top: 1px solid #e0dfd3;
+  background: #efeee6;
+  font-size: 0.75rem;
+  color: #626256;
+}
+.wildsea-roll .roll-outcome {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border-top: 3px solid var(--outcome);
+  background: var(--outcome-bg);
+}
+.wildsea-roll .roll-outcome .roll-total {
+  grid-row: span 2;
+  min-width: 1ch;
+  text-align: center;
+  color: var(--outcome-ink);
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  font-size: 2.6rem;
+  line-height: 0.9;
+}
+.wildsea-roll .roll-outcome h4 {
+  margin: 0;
+  border: none;
+  color: var(--outcome-ink);
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.wildsea-roll .roll-outcome p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.wildsea-roll .roll-twist {
+  padding: 0.4rem 0.6rem;
   background: #a95c8d;
   color: #f9f9f9;
-  text-align: center;
+  font-size: 0.75rem;
 }
-.wildsea-tray-roll .tray-roll-twist h4 {
+.wildsea-roll .roll-twist h4 {
   margin: 0;
   border: none;
+  color: inherit;
   font-family: 'Teko', sans-serif;
-  font-size: 1.4rem;
   text-transform: uppercase;
+  font-size: 1.4rem;
+  line-height: 1;
 }
-.wildsea-tray-roll .tray-roll-twist p {
+.wildsea-roll .roll-twist p {
   margin: 0;
-  font-size: 0.8rem;
+}
+/* AppV2 wraps the panel templates: the wrapper must not change their layout */
+#wildsea-tracks-panel,
+#wildsea-focus-panel {
+  display: contents;
 }

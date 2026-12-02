@@ -22,6 +22,7 @@ import { setupNaval } from './system/naval.js'
 import { localizePackFolder } from './system/pack_folder.js'
 import { setupEnrichers } from './system/enrichers.js'
 import { runMigrations } from './system/migrations.js'
+import { registerDataModels } from './system/data/models.js'
 import {
   ensureActiveScene,
   readyCinema,
@@ -57,31 +58,27 @@ Hooks.once('init', () => {
   loadHandlebarsHelpers()
   setupEnrichers()
 
+  registerDataModels()
   CONFIG.Actor.documentClass = WildseaActor
   CONFIG.Item.documentClass = WildseaItem
 
-  Actors.unregisterSheet('core', ActorSheet)
-  Actors.registerSheet('wildsea', WildseaPlayerSheet, { types: ['player'] })
-  Actors.registerSheet('wildsea', WildseaShipSheet, { types: ['ship'] })
-  Actors.registerSheet('wildsea', WildseaAdversarySheet, { types: ['hazard'] })
-  Actors.registerSheet('wildsea', WildseaNpcSheet, { types: ['npc'] })
-  Actors.registerSheet('wildsea', WildseaRaiderSheet, { types: ['raider'] })
-
-  Items.unregisterSheet('core', ItemSheet)
-  Items.registerSheet('wildsea', WildseaAspectSheet, {
-    types: ['aspect', 'temporaryTrack'],
-  })
-  Items.registerSheet('wildsea', WildseaResourceSheet, { types: ['resource'] })
-  Items.registerSheet('wildsea', WildseaShipItemSheet, {
-    types: ['design', 'fitting', 'undercrew'],
-  })
-  Items.registerSheet('wildsea', WildseaAttributeSheet, {
-    types: ['attribute'],
-  })
-  Items.registerSheet('wildsea', WildseaShipPartSheet, { types: ['shipPart'] })
-
-  Journal.unregisterSheet('core', JournalSheet)
-  Journal.registerSheet('wildsea', WildseaJournalSheet)
+  const { DocumentSheetConfig } = foundry.applications.apps
+  const sheet = (doc, cls, types) =>
+    DocumentSheetConfig.registerSheet(doc, 'wildsea', cls, {
+      types,
+      makeDefault: true,
+    })
+  sheet(Actor, WildseaPlayerSheet, ['player'])
+  sheet(Actor, WildseaShipSheet, ['ship'])
+  sheet(Actor, WildseaAdversarySheet, ['hazard'])
+  sheet(Actor, WildseaNpcSheet, ['npc'])
+  sheet(Actor, WildseaRaiderSheet, ['raider'])
+  sheet(Item, WildseaAspectSheet, ['aspect', 'temporaryTrack'])
+  sheet(Item, WildseaResourceSheet, ['resource'])
+  sheet(Item, WildseaShipItemSheet, ['design', 'fitting', 'undercrew'])
+  sheet(Item, WildseaAttributeSheet, ['attribute'])
+  sheet(Item, WildseaShipPartSheet, ['shipPart'])
+  sheet(JournalEntry, WildseaJournalSheet)
 
   // TinyMCE is gone in Foundry 14
   if (CONFIG.TinyMCE)
@@ -104,42 +101,33 @@ Hooks.on('ready', async () => {
   game.wildsea.dicePool = new WildseaDicePool()
 })
 
-Hooks.on('renderJournalPageSheet', (_obj, html) => {
-  html = $(html)
-  if (game.user.isGM) {
-    html.on('click', '.track', async (event) => {
-      const data = event.currentTarget.dataset
-      console.log(data)
+// Tracks written in journal pages are added to the track panel on a click
+Hooks.on('renderJournalEntryPageSheet', (_sheet, html) => {
+  // the sheet element survives re-renders: listen once
+  if (!game.user.isGM || html.dataset.wildseaTracks) return
+  html.dataset.wildseaTracks = 'true'
+  html.addEventListener('click', async (event) => {
+    const track = event.target.closest('.track')
+    if (!track) return
 
-      const result = await game.wildsea.trackDatabase.showTrackDialog(
-        'wildsea.TRACKS.addTrack',
-        data,
-      )
-      if (result.cancelled) return
-      game.wildsea.trackDatabase.addTrack({ ...result })
-    })
-  }
+    const result = await game.wildsea.trackDatabase.showTrackDialog(
+      'wildsea.TRACKS.addTrack',
+      { ...track.dataset },
+    )
+    if (result.cancelled) return
+    game.wildsea.trackDatabase.addTrack({ ...result })
+  })
 })
 
-Hooks.on('renderSceneControls', (_controls, html) => {
-  html = $(html)
-  const dicePoolButton = $(
-    `<li class="dice-pool-control" data-control="dice-pool" data-tooltip="${game.i18n.localize(
-      'wildsea.dicePoolTitle',
-    )}">
-        <i class="fas fa-dice"></i>
-        <ol class="control-tools">
-        </ol>
-    </li>`,
-  )
-
-  html.find('.main-controls').append(dicePoolButton)
-  html
-    .find('.dice-pool-control')
-    .removeClass('control-tool')
-    .on('click', async () => {
-      await game.wildsea.dicePool.toggle()
-    })
+Hooks.on('getSceneControlButtons', (controls) => {
+  controls.tokens.tools.wildseaDicePool = {
+    name: 'wildseaDicePool',
+    order: 99,
+    title: 'wildsea.dicePoolTitle',
+    icon: 'fas fa-dice',
+    button: true,
+    onChange: () => game.wildsea.dicePool?.toggle(),
+  }
 })
 
 Hooks.once('diceSoNiceReady', (dice3d) => {

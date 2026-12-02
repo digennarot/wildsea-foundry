@@ -1,7 +1,6 @@
 import { clamp, renderTemplate } from '../../helpers.js'
 import { CONTEXTS, MAX_CUT, MAX_DICE, rollTray } from './roll.js'
 
-const DIE_ICONS = ['one', 'two', 'three', 'four', 'five', 'six']
 const POSITION_SETTING = 'diceTrayPosition'
 const MARGIN = 8
 
@@ -19,6 +18,8 @@ const sync = (tray) => {
   }
 
   tray.querySelector('.tray-cut-value').textContent = state.cut
+  for (const mark of tray.querySelectorAll('[data-cut-mark]'))
+    mark.classList.toggle('on', Number(mark.dataset.cutMark) <= state.cut)
   tray.querySelector('[data-tray-action="cutDown"]').disabled =
     rolling || state.noPool || state.cut <= 0
   tray.querySelector('[data-tray-action="cutUp"]').disabled =
@@ -26,7 +27,7 @@ const sync = (tray) => {
   tray.querySelector('.tray-context').value = state.context
   tray.querySelector('.tray-no-pool').checked = state.noPool
   tray.querySelector('[data-tray-action="roll"]').disabled = rolling
-  tray.querySelector('.tray-roll-label').textContent = game.i18n.format(
+  tray.querySelector('.tray-roll-label').textContent = game.i18n.localize(
     'wildsea.TRAY.roll',
     { dice: state.noPool ? 1 : state.dice },
   )
@@ -172,10 +173,10 @@ const createTray = async () => {
   const html = await renderTemplate(
     'systems/wildsea/templates/applications/dice_tray.hbs',
     {
-      dice: DIE_ICONS.slice(0, MAX_DICE).map((icon, index) => ({
+      dice: Array.from({ length: MAX_DICE }, (_, index) => ({
         count: index + 1,
-        icon: `fa-dice-${icon}`,
       })),
+      cuts: Array.from({ length: MAX_CUT }, (_, index) => index + 1),
       contexts: Object.fromEntries(
         CONTEXTS.map((context) => [
           context,

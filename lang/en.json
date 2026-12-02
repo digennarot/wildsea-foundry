@@ -32,6 +32,7 @@
     "details": "Details",
     "dicePoolTitle": "Dice Pool",
     "diceRating": "{label} (+{value}d)",
+    "rollTitle": "Roll",
     "disaster": "Disaster",
     "disasterDescription": "A failure that also introduces a narrative complication or drawback of some kind. If you’re affecting a track, this usually doesn’t let you mark or clear at all.",
     "drives": "Drives",
@@ -237,6 +238,7 @@
       "allCut": "Cut {cut}: every die removed",
       "downgraded": "triumph counts as conflict",
       "cutDie": "Cut",
+      "topDie": "Counts",
       "CONTEXTS": {
         "action": {
           "label": "Action",
@@ -403,7 +405,10 @@
       "partHint": "Hazards take one box less from damage they resist and one more from damage they are weak to (ctrl-click to pick more than one type).",
       "newPartName": "New Part",
       "newPartDetails": "<p>A part of the raider's ship or crew, such as the deck guns, the boarding party or the engine.</p>"
-    }
+    },
+    "migrationStart": "Migrating the world to the new data format, do not close Foundry…",
+    "migrationDone": "World migration complete.",
+    "migrationFailed": "Migration: {count} documents could not be updated, see the console (F12)."
   },
   "SETTINGS": {
     "showBurnTooltip": {

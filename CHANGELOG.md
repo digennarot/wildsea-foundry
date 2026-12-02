@@ -1,5 +1,17 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.24
+
+- Foundry VTT 14 only. `template.json` is gone: every actor and item type has a data model (`system/data/models.js`), composed from shared field components (tracks, slim lists, ratings, rating mods, hazard senses). Strings saved in old worlds (such as a blank track size or a rating mod of "2") are read as numbers, and the old "conconct" skill becomes Concoct
+- On the first start, the GM's client re-saves every actor, item and unlocked world compendium in the new format. A document that cannot be saved is skipped and listed in the console
+- All sheets, the dice pool, the tracks panel and the focus panel use Foundry's ApplicationV2: no more deprecation warnings for the old sheets. Clicks, right clicks and shift/ctrl burns on tracks work as before; descriptions open in the ProseMirror editor with a toggle
+- The dice pool button is now a tool in the token controls
+- New dice graphics. Every roll (dice pool, ship ratings, dice tray, Wildsea Ship Combat) posts the same chat card: dice drawn with pips, the die that counts first and larger, cut dice set apart, the doubles of a twist underlined, and the pool (edge, skill, advantage, cut) always visible. The dice tray shows pip dice, larger buttons and a mark for each cut die
+- The title of the roll card is translated ("Tiro" in Italian) instead of always reading "Roll"
+- New items (aspects, resources, ship parts…) get Foundry's default icon instead of none
+- Milestones can be reordered by dragging within the major and minor columns: before, some drags snapped back
+- Raider parts are always listed in the same order in the damage dialog
+
 ## v0.2.23
 
 - The compendium folder in the sidebar follows the GM's language ("Selvapelago" in Italian, "The Wildsea" in English), unless it was renamed by hand

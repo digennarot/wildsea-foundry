@@ -1,7 +1,7 @@
 <div id="ratings" class="flex0">
   <h2 class="corners dark">
     {{localize "wildsea.ratings"}}
-    <a class="headerAction navalAttack" data-tooltip="{{localize "wildsea.NAVAL.damageShip"}}">
+    <a data-action="navalAttack" class="headerAction navalAttack" data-tooltip="{{localize "wildsea.NAVAL.damageShip"}}">
       <i class="fas fa-crosshairs"></i>
     </a>
   </h2>
@@ -10,7 +10,7 @@
       {{#with (byKey @root.system.ratings rating) as |track|}}
         <div class="flexrow corners">
           <div class="mid rating">
-            <a class="ratingRoll title uppercase text-lg" data-rating="{{rating}}">
+            <a data-action="ratingRoll" class="ratingRoll title uppercase text-lg" data-rating="{{rating}}">
               {{localize (concat "wildsea." rating)}}
             </a>
           </div>

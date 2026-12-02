@@ -9,7 +9,7 @@
     <button type="button" class="tray-die" data-dice="{{die.count}}"
             data-tooltip="{{localize "wildsea.TRAY.dieTooltip" dice=die.count}}"
             aria-label="{{die.count}}d6">
-      <i class="fa-solid {{die.icon}}"></i>
+      {{dieFace die.count}}
     </button>
     {{/each}}
   </div>
@@ -24,11 +24,15 @@
       <button type="button" class="tray-step" data-tray-action="cutUp" aria-label="+1">
         <i class="fa-solid fa-plus"></i>
       </button>
+      <span class="tray-cut-marks" aria-hidden="true">
+        {{#each cuts as |cut|}}<i data-cut-mark="{{cut}}"></i>{{/each}}
+      </span>
     </div>
-    <select class="tray-context" aria-label="{{localize "wildsea.TRAY.context"}}">
-      {{selectOptions contexts localize=true}}
-    </select>
   </div>
+
+  <select class="tray-context" aria-label="{{localize "wildsea.TRAY.context"}}">
+    {{selectOptions contexts localize=true}}
+  </select>
 
   <div class="tray-row">
     <label class="tray-no-pool-label" data-tooltip="{{localize "wildsea.TRAY.noPoolHint"}}">

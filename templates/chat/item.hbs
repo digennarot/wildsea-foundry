@@ -5,7 +5,7 @@
       <small class="text-light">{{system.type}}</small>
     {{/if}}
   </h3>
-  {{#if system.track}}
+  {{#if system.track.max}}
   <ul class="track" data-item-id="{{id}}" data-item-type="{{type}}">
     {{#times system.track.max}}
       {{{trackCell @index ../system.track.value ../system.track.burn}}}

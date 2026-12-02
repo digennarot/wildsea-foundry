@@ -54,6 +54,40 @@ export const readPool = (rolled, cut, { desperate = false } = {}) => {
   return { cutIndexes, highest, twist, topIndex, outcome }
 }
 
+// Dice of a chat card: the kept dice highest first (so the one that counts
+// leads), then the cut ones; kept doubles are marked as the twist
+export const cardDice = (rolled, cutIndexes, topIndex) => {
+  const all = rolled.map((value, index) => ({ value, index }))
+  const kept = all.filter((d) => !cutIndexes.has(d.index))
+  const count = (value) => kept.filter((d) => d.value === value).length
+  const die = (d, cut) => ({
+    value: d.value,
+    cut,
+    top: !cut && d.index === topIndex,
+    twin: !cut && count(d.value) > 1,
+  })
+  return [
+    ...kept.sort((a, b) => b.value - a.value).map((d) => die(d, false)),
+    ...all.filter((d) => cutIndexes.has(d.index)).map((d) => die(d, true)),
+  ]
+}
+
+const PIPS = {
+  1: [[2, 2]],
+  2: [[1, 1], [3, 3]],
+  3: [[1, 1], [2, 2], [3, 3]],
+  4: [[1, 1], [3, 1], [1, 3], [3, 3]],
+  5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]],
+  6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]],
+}
+
+// A d6 face: pips placed on a 3×3 grid by the CSS. Spans, not SVG, because
+// Foundry strips SVG from the content of chat messages
+export const dieFace = (value) =>
+  `<span class="die-face" aria-hidden="true">${(PIPS[value] ?? [])
+    .map(([column, row]) => `<i class="pip r${row} c${column}"></i>`)
+    .join('')}</span>`
+
 export const rollPool = async (dicePool) => {
   const totalDice =
     (dicePool.edgeDice || 0) +
@@ -96,6 +130,7 @@ export const rollPool = async (dicePool) => {
     {
       dicePool,
       results,
+      dice: cardDice(rolled, cutIndexes, topIndex),
       twist,
       total: highest,
       displayFormula,

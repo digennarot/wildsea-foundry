@@ -6,13 +6,13 @@
   {{#if actions.length}}
   <div class="focus-actions">
     {{#each actions as |action|}}
-    <button type="button" class="focus-action" data-actor-id="{{action.id}}">
+    <button type="button" data-action="giveFocus" class="focus-action" data-actor-id="{{action.id}}">
       {{#if ../isGM}}{{localize "wildsea.FOCUS.give"}}{{else}}{{localize "wildsea.FOCUS.hijack"}}{{/if}} {{action.name}}
     </button>
     {{/each}}
     {{#if isGM}}
     {{#if holder.name}}
-    <button type="button" class="clear-focus">{{localize "wildsea.FOCUS.clear"}}</button>
+    <button type="button" data-action="clearFocus" class="clear-focus">{{localize "wildsea.FOCUS.clear"}}</button>
     {{/if}}
     {{/if}}
   </div>

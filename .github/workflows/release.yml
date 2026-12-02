@@ -37,10 +37,20 @@ jobs:
           jq --arg manifest "$MANIFEST_URL" --arg download "$DOWNLOAD_URL" \
             '.manifest = $manifest | .download = $download' system.json > system.json.tmp
           mv system.json.tmp system.json
+          # the module's manifest must also point at this release's zip, or a
+          # pinned install would download the latest one
+          MODULE=modules/wildsea-shipcombat/module.json
+          jq --arg download "https://github.com/${{ github.repository }}/releases/download/$TAG/wildsea-shipcombat.zip" \
+            '.download = $download' "$MODULE" > "$MODULE.tmp"
+          mv "$MODULE.tmp" "$MODULE"
+
+      # rules of rolls and hits; the data model tests skip without Foundry
+      - name: Test
+        run: node --test test/
 
       # zip whitelist of files to distribute
       - name: Build zip
-        run: zip "$ZIP_FILE_NAME" -r assets st-cinema lang styles/*.css styles/fonts packs system templates CHANGELOG.md LICENSE README.md system.json template.json wildsea.js -x st-cinema/wildsea-skin-textured.json
+        run: zip "$ZIP_FILE_NAME" -r assets st-cinema lang styles/*.css styles/fonts packs system templates CHANGELOG.md LICENSE README.md system.json wildsea.js -x st-cinema/wildsea-skin-textured.json
 
       # The optional ship combat companion module ships as its own package
       - name: Build ship combat module zip

@@ -222,7 +222,7 @@ export class WildseaAdapter extends SystemAdapter {
       outcome,
     )
     const message = await ChatMessage.create({
-      user: game.user.id,
+      author: game.user.id,
       speaker,
       flavor,
       content,

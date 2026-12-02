@@ -4,7 +4,7 @@ A [Foundry VTT](https://foundryvtt.com/) game system for [The Wildsea](https://t
 
 ![Player Sheet](https://i.imgur.com/8oHSKRu.png)
 
-**Compatibility:** Foundry VTT v13 – v14
+**Compatibility:** Foundry VTT v14
 
 ## Installation
 
@@ -56,6 +56,8 @@ git clone https://github.com/digennarot/wildsea-foundry.git wildsea
 ```
 
 Styles are written in LESS (`styles/*.less`). Recompile them to `styles/wildsea.css` after making changes.
+
+The dice and naval rules have tests that run without Foundry (Node 22 or newer): `node --test test/`. The data model tests load the field classes of a local Foundry install (`FOUNDRY_APP` = its `resources/app` folder, found automatically in the default Windows location) and are skipped without one.
 
 ### Releasing
 

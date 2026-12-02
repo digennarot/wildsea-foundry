@@ -36,7 +36,7 @@ const enrichTrack = async (match) => {
 const enrichItem = async (match) => {
   const [_m, uuid, name] = match
   const item = await fromUuid(uuid)
-  const itemName = name ?? item.name
+  const itemName = name ?? item?.name ?? uuid
 
   const container = document.createElement('div')
   container.className = 'wildsea-item'
@@ -82,5 +82,5 @@ export const stakesText = (s) => {
   const stakes = parseInt(s)
   if (stakes === 0) return game.i18n.localize('wildsea.free')
   if (stakes === 1) return game.i18n.localize('wildsea.stakesOne')
-  return game.i18n.format('wildsea.stakesMany', { stakes })
+  return game.i18n.localize('wildsea.stakesMany', { stakes })
 }

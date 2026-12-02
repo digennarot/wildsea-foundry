@@ -1,6 +1,7 @@
 import { WILDSEA } from '../config.js'
 import { renderDialog } from '../dialog.js'
 import WildseaAdversarySheet from './adversary.js'
+import { bySort, sheetPart } from './actor.js'
 
 const hasVowel = (syllable) => /[aeiouy]/i.test(syllable)
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
@@ -30,80 +31,55 @@ export const generateName = (language) => {
 }
 
 export default class WildseaNpcSheet extends WildseaAdversarySheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/npc.hbs`
+  static DEFAULT_OPTIONS = {
+    position: { width: 850, height: 750 },
+    actions: {
+      generateName: function () {
+        return this.promptName()
+      },
+    },
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      width: 850,
-      height: 750,
-    })
-  }
+  static PARTS = sheetPart('npc.hbs')
 
-  async getData() {
-    const context = await super.getData()
-
-    context.aspects = this.actor.itemTypes.aspect.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    context.temporaryTracks = this.actor.itemTypes.temporaryTrack.sort(
-      (a, b) => (a.sort < b.sort ? -1 : 1),
-    )
-
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    context.aspects = this.actor.itemTypes.aspect.sort(bySort)
+    context.temporaryTracks = this.actor.itemTypes.temporaryTrack.sort(bySort)
     return context
   }
 
-  activateListeners(html) {
-    if (this.isEditable && this.actor.isOwner)
-      html.find('.generateName').click(this.promptName.bind(this))
-
-    super.activateListeners(html)
-  }
-
-  async addItem(event) {
-    const itemType = event.currentTarget.dataset.itemType
-
-    switch (itemType) {
+  async addItem(data) {
+    switch (data.itemType) {
       case 'aspect':
-        event.preventDefault()
-        this.addEmbeddedDocument({
+        return this.addEmbeddedDocument({
           name: game.i18n.localize('wildsea.newAspectName'),
           type: 'aspect',
           system: { details: game.i18n.localize('wildsea.newAspectDetails') },
         })
-        break
       case 'temporaryTrack':
-        event.preventDefault()
-        this.addEmbeddedDocument({
+        return this.addEmbeddedDocument({
           name: game.i18n.localize('wildsea.newTemporaryTrackName'),
           type: 'temporaryTrack',
           system: {
             details: game.i18n.localize('wildsea.newTemporaryTrackDetails'),
           },
         })
-        break
       default:
-        return super.addItem(event)
+        return super.addItem(data)
     }
   }
 
-  async promptName(event) {
-    event.preventDefault()
-
+  async promptName() {
     const data = await renderDialog(
       game.i18n.localize('wildsea.generateName'),
-      (html) => ({
-        language: html[0].querySelector('form').language.value,
-      }),
+      (form) => ({ language: form.language.value }),
       {
         languages: Object.keys(WILDSEA.nameSyllables),
         language: this._nameLanguage ?? 'lowSour',
       },
       `${WILDSEA.root_path}/templates/dialogs/npc_name.hbs`,
     )
-
     if (data.cancelled) return
 
     // remember the language, so the button can be clicked again for a new name
@@ -113,44 +89,35 @@ export default class WildseaNpcSheet extends WildseaAdversarySheet {
 
   // Factions fill in the Faction field
   async _onDrop(event) {
-    const editor =
-      foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor
-    const data = editor.getDragEventData(event)
-    if (!['JournalEntry', 'JournalEntryPage'].includes(data.type))
-      return super._onDrop(event)
-
-    let doc = await fromUuid(data.uuid)
-    if (doc?.documentName === 'JournalEntryPage') doc = doc.parent
-    if (!doc?.getFlag('wildsea', 'faction') || !this.actor.isOwner) return false
-
-    return this.actor.update({ 'system.faction': doc.name })
+    const faction = await this.dropFaction(event)
+    if (faction === undefined) return super._onDrop(event)
+    if (faction) return this.actor.update({ 'system.faction': faction.name })
+    return null
   }
 
   // Bloodlines and posts fill in the profile fields; drives are embedded as
   // usual, and other attributes are refused as the sheet cannot show them
-  async _onDropItem(event, data) {
-    if (!this.actor.isOwner) return false
-    const item = await Item.implementation.fromDropData(data)
-    if (item?.type !== 'attribute') return super._onDropItem(event, data)
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner) return null
+    if (item.type !== 'attribute') return super._onDropItem(event, item)
 
     const field = WILDSEA.npcDropFields[item.system.type]
     if (field) {
       await this.actor.update({ [`system.${field}`]: item.name })
       ui.notifications.info(
-        game.i18n.format('wildsea.backgroundSet', {
+        game.i18n.localize('wildsea.backgroundSet', {
           field: game.i18n.localize(`wildsea.${field}`),
           name: item.name,
         }),
       )
-      return false
+      return null
     }
 
-    if (item.system.type === 'drive')
-      return super._onDropItem(event, data)
+    if (item.system.type === 'drive') return super._onDropItem(event, item)
 
     ui.notifications.warn(
-      game.i18n.format('wildsea.npcDropUnsupported', { name: item.name }),
+      game.i18n.localize('wildsea.npcDropUnsupported', { name: item.name }),
     )
-    return false
+    return null
   }
 }
