@@ -1,114 +1,49 @@
-import { WILDSEA } from '../config.js'
-import { enrich, clamp } from '../helpers.js'
-import WildseaActorSheet from './actor.js'
+import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
 
-export default class WildseaAdversarySheet extends WildseaActorSheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/adversary.hbs`
-  }
+const SENSES = ['sight', 'sound', 'smell', 'taste', 'touch']
 
-  async getData() {
-    const context = await super.getData()
-    context.system = this.actor.system
+// What a hazard (and a raider) is made of: attribute items typed as aspects,
+// drives and quirks, plus resources
+export const hazardContext = (actor, context) => {
+  const attributes = actor.itemTypes.attribute
+  context.aspects = attributes.filter((a) => a.system.type === 'aspect')
+  context.drives = attributes.filter((a) => a.system.type === 'drive')
+  context.quirks = attributes.filter((a) => a.system.type === 'quirk')
+  context.system.resources = actor.itemTypes.resource.sort(bySort)
+  return context
+}
 
-    for (const item of this.actor.items) {
-      item.system.enrichedDetails = await enrich(item.system.details)
-    }
-
-    context.system.enrichedDetails = await enrich(this.actor.system.description)
-    context.aspects = []
-    context.drives = []
-    context.quirks = []
-
-    for (const attribute of this.actor.itemTypes.attribute) {
-      if (attribute.system.type === 'aspect') {
-        context.aspects.push(attribute)
-      }
-    }
-
-    for (const attribute of this.actor.itemTypes.attribute) {
-      if (attribute.system.type === 'drive') {
-        context.drives.push(attribute)
-      }
-    }
-
-    for (const attribute of this.actor.itemTypes.attribute) {
-      if (attribute.system.type === 'quirk') {
-        context.quirks.push(attribute)
-      }
-    }
-
-    context.system.resources = this.actor.itemTypes.resource.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    return context
-  }
-
-  activateListeners(html) {
-    // Add item
-    html.find('.addItem').click(this.addItem.bind(this))
-
-    super.activateListeners(html)
-  }
-
-  async addItem(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const data = target.dataset
-
-    switch (data.itemType) {
-      case 'aspect':
-      case 'drive':
-      case 'quirk':
-        this.addAttribute(data.itemType)
-        break
-      case 'sight':
-      case 'sound':
-      case 'smell':
-      case 'taste':
-      case 'touch':
-        this.addSlimItem(data.itemType)
-        break
-      case 'resource':
-        this.addResource()
-        break
-      default:
-        ui.notifications.warn(
-          `Type "${data.itemType}" not recognised or not implemented`,
-        )
-        break
-    }
-  }
-
-  async addAttribute(attributeType) {
-    const defaultData = {}
-
-    const itemData = {
+// The "+" buttons a hazard and a raider share; false when not one of them
+export async function addHazardItem({ itemType }) {
+  if (['aspect', 'drive', 'quirk'].includes(itemType))
+    await this.addEmbeddedDocument({
       name: game.i18n.localize('wildsea.newAttributeName'),
       type: 'attribute',
       system: {
         details: game.i18n.localize('wildsea.newAttributeDetails'),
-        type: attributeType,
-        ...defaultData,
+        type: itemType,
       },
-    }
-
-    this.addEmbeddedDocument(itemData)
-  }
-
-  async addResource() {
-    const defaultData = {}
-
-    const itemData = {
+    })
+  else if (itemType === 'resource')
+    await this.addEmbeddedDocument({
       name: game.i18n.localize('wildsea.newResourceName'),
       type: 'resource',
-      system: {
-        ...defaultData,
-      },
-    }
+    })
+  else if (SENSES.includes(itemType)) await this.addSlimItem(itemType)
+  else return false
+  return true
+}
 
-    this.addEmbeddedDocument(itemData)
+export default class WildseaAdversarySheet extends WildseaActorSheet {
+  static DEFAULT_OPTIONS = { position: { width: 800, height: 700 } }
+
+  static PARTS = sheetPart('adversary.hbs')
+
+  async _prepareContext(options) {
+    return hazardContext(this.actor, await super._prepareContext(options))
+  }
+
+  async addItem(data) {
+    if (!(await addHazardItem.call(this, data))) return super.addItem(data)
   }
 }

@@ -1,307 +1,135 @@
 import { WILDSEA } from '../config.js'
 import { renderDialog } from '../dialog.js'
-import { clamp, clickModifiers, enrich } from '../helpers.js'
-import WildseaActorSheet from './actor.js'
-import * as Dice from '../dice.js'
-import { attack } from '../naval.js'
+import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
+import { attack, rollRating } from '../naval.js'
 import { shipRatingDice, weaponKind } from '../naval_rules.js'
 
 export default class WildseaShipSheet extends WildseaActorSheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/ship.hbs`
+  static DEFAULT_OPTIONS = {
+    actions: {
+      ratingRoll: function (_event, target) {
+        return this.ratingRoll(target.dataset.rating)
+      },
+      navalAttack: function (_event, target) {
+        return this.navalAttack(target.dataset.itemId)
+      },
+      toggleDamaged: function (_event, target) {
+        const fitting = this.actor.items.get(target.dataset.fittingId)
+        return fitting?.update({ 'system.damaged': !fitting.system.damaged })
+      },
+    },
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      width: 1000,
-      height: 750,
-    })
-  }
+  static PARTS = sheetPart('ship.hbs')
 
-  async getData() {
-    const context = await super.getData()
-    context.system = this.actor.system
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    const { items, itemTypes } = this.actor
 
     context.stakesUsed = 0
-
-    for (const item of this.actor.items) {
-      item.system.enrichedDetails = await enrich(item.system.details)
-      item.system.navalWeapon = !!weaponKind(item)
-      if (item.system.stakes)
-        context.stakesUsed += parseInt(item.system.stakes) || 0
+    context.navalWeapons = {}
+    for (const item of items) {
+      context.navalWeapons[item.id] = !!weaponKind(item)
+      context.stakesUsed += parseInt(item.system.stakes) || 0
     }
 
     context.designs = {}
-    for (const designType of WILDSEA.designTypes) {
-      context.designs[designType] = this.actor.itemTypes.design.filter(
+    for (const designType of WILDSEA.designTypes)
+      context.designs[designType] = itemTypes.design.filter(
         (d) => d.system.type === designType,
       )
-    }
 
-    context.system.designs = this.actor.itemTypes.design.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    context.system.fittings = this.actor.itemTypes.fitting.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    context.system.undercrew = this.actor.itemTypes.undercrew.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
+    context.system.designs = itemTypes.design.sort(bySort)
+    context.system.fittings = itemTypes.fitting.sort(bySort)
+    context.system.undercrew = itemTypes.undercrew.sort(bySort)
     return context
   }
 
-  activateListeners(html) {
-    if (this.isEditable) {
-      if (this.actor.isOwner) {
-        html.find('.track').click(this.adjustTrack.bind(this, 1))
-        html.find('.track').contextmenu(this.adjustTrack.bind(this, -1))
-
-        html.find('.addItem').click(this.addItem.bind(this))
-        html.find('.damage-button').click(this.toggleFittingDamaged.bind(this))
-      }
-      html.find('.ratingRoll').click(this.ratingRoll.bind(this))
-      html.find('.navalAttack').click(this.navalAttack.bind(this))
-    }
-    super.activateListeners(html)
-  }
-
-  async adjustTrack(change, event) {
-    event.preventDefault()
-
-    const data = event.currentTarget.dataset
-    const itemType = data.itemType
-    const itemId = data.itemId
-
+  async addItem({ itemType, itemSubtype }) {
     switch (itemType) {
-      case 'rating':
-        await this.adjustRating(itemId, change, clickModifiers(event))
-        break
-      case 'reputations':
-        await this.adjustSlimTrack(
-          itemId,
-          itemType,
-          clickModifiers(event),
-          change,
-        )
-        break
-      default:
-        break
-    }
-  }
-
-  async adjustRating(rating, change = 1, isBurn) {
-    const ratingMax = this.actor.system.ratings[rating]?.max || 6
-    const marks = this.actor.system.ratings[rating]?.value
-    const burns = this.actor.system.ratings[rating]?.burn
-
-    let update = {
-      system: {
-        ratings: {
-          [rating]: {
-            value: marks,
-            burn: burns,
-          },
-        },
-      },
-    }
-
-    if (isBurn) {
-      const newBurn = clamp(burns + change, ratingMax)
-      update.system.ratings[rating].burn = newBurn
-      if (marks <= burns) {
-        update.system.ratings[rating].value = newBurn
-      }
-    } else {
-      const newValue = clamp(marks + change, ratingMax, burns)
-      update.system.ratings[rating].value = newValue
-    }
-
-    this.actor.update({ ...update })
-  }
-
-  async addItem(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const data = target.dataset
-
-    switch (data.itemType) {
       case 'cargoPassengers':
       case 'conditions':
       case 'reputations':
-        this.addSlimItem(data.itemType)
-        break
+        return this.addSlimItem(itemType)
       case 'design':
-        this.addDesign(data.itemSubtype)
-        break
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newDesignName', {
+            subtype: game.i18n.localize(`wildsea.${itemSubtype}`),
+          }),
+          type: 'design',
+          system: {
+            details: game.i18n.localize('wildsea.newDesignDetails'),
+            type: itemSubtype,
+          },
+        })
       case 'fittings':
-        this.addFitting()
-        break
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newFittingName'),
+          type: 'fitting',
+          system: { details: game.i18n.localize('wildsea.newFittingDetail') },
+        })
       case 'undercrew':
-        this.addUndercrew()
-        break
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newUndercrewName'),
+          type: 'undercrew',
+          system: { details: game.i18n.localize('wildsea.newUndercrewDetails') },
+        })
       default:
-        ui.notifications.warn(
-          `Type "${data.itemType}" not recognised or not implemented`,
-        )
-        break
+        return super.addItem({ itemType })
     }
   }
 
   // Dropped faction journals (flags.wildsea.faction) become reputation tracks
   async _onDrop(event) {
-    const editor = foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor
-    const data = editor.getDragEventData(event)
-    if (!['JournalEntry', 'JournalEntryPage'].includes(data.type))
-      return super._onDrop(event)
+    const faction = await this.dropFaction(event)
+    if (faction === undefined) return super._onDrop(event)
+    if (!faction) return null
 
-    let doc = await fromUuid(data.uuid)
-    if (doc?.documentName === 'JournalEntryPage') doc = doc.parent
-    if (!doc?.getFlag('wildsea', 'faction') || !this.actor.isOwner) return false
-
-    const reputations = this.actor.system.reputations || []
-    if (reputations.some((r) => r.text === doc.name)) {
+    if (this.actor.system.reputations.some((r) => r.text === faction.name)) {
       ui.notifications.info(
-        game.i18n.format('wildsea.reputationExists', { name: doc.name }),
+        game.i18n.localize('wildsea.reputationExists', { name: faction.name }),
       )
-      return false
+      return null
     }
-
-    return this.actor.update({
-      system: {
-        reputations: [
-          ...reputations,
-          {
-            id: foundry.utils.randomID(),
-            text: doc.name,
-            ...foundry.utils.deepClone(WILDSEA.slimDefaults.reputations),
-          },
-        ],
-      },
-    })
+    return this.createSlimItem('reputations', faction.name)
   }
 
   // The ship has no resource list: dropped resources and passengers go to
   // Cargo & Passengers
-  async _onDropItem(event, data) {
-    if (!this.actor.isOwner) return false
-    const item = await Item.implementation.fromDropData(data)
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner) return null
     const isPassenger =
-      item?.type === 'attribute' && item.system.type === 'passenger'
-    if (item?.type !== 'resource' && !isPassenger)
-      return super._onDropItem(event, data)
+      item.type === 'attribute' && item.system.type === 'passenger'
+    if (item.type !== 'resource' && !isPassenger)
+      return super._onDropItem(event, item)
 
     const tags = (item.system.tags || '')
       .split(',')
       .map((t) => t.trim())
       .filter((t) => t && !/^(cargo|carico)$/i.test(t))
     const text = tags.length ? `${item.name} (${tags.join(', ')})` : item.name
-
-    return this.actor.update({
-      system: {
-        cargoPassengers: [
-          ...(this.actor.system.cargoPassengers || []),
-          { id: foundry.utils.randomID(), text },
-        ],
-      },
-    })
+    return this.createSlimItem('cargoPassengers', text)
   }
 
-  async addDesign(subtype) {
-    this.addEmbeddedDocument({
-      name: game.i18n.format('wildsea.newDesignName', {
-        subtype: game.i18n.localize(`wildsea.${subtype}`),
-      }),
-      type: 'design',
-      system: {
-        details: game.i18n.localize('wildsea.newDesignDetails'),
-        type: subtype,
-      },
-    })
-  }
-
-  async addFitting() {
-    this.addEmbeddedDocument({
-      name: game.i18n.localize('wildsea.newFittingName'),
-      type: 'fitting',
-      system: {
-        details: game.i18n.localize('wildsea.newFittingDetail'),
-      },
-    })
-  }
-
-  async addUndercrew() {
-    this.addEmbeddedDocument({
-      name: game.i18n.localize('wildsea.newUndercrewName'),
-      type: 'undercrew',
-      system: {
-        details: game.i18n.localize('wildsea.newUndercrewDetails'),
-      },
-    })
-  }
-
-  async ratingRoll(event) {
-    event.preventDefault()
-    const rolling = event.currentTarget.dataset.rating
-
-    const ratings = shipRatingDice(this.actor.system.ratings)
-
+  async ratingRoll(rating) {
     const data = await renderDialog(
       game.i18n.localize('wildsea.ratingRoll'),
-      this.handleRatingRoll,
-      { rating: rolling, ratings },
-      '/systems/wildsea/templates/dialogs/rating_roll.hbs',
+      (form) => ({
+        rating: form.rating.value,
+        cut: parseInt(form.cut.value || 0),
+      }),
+      { rating, ratings: shipRatingDice(this.actor.system.ratings) },
+      'systems/wildsea/templates/dialogs/rating_roll.hbs',
     )
-
     if (data.cancelled) return
 
-    const { rating, cut } = data
-
-    const dicePool = {
-      rating: rolling,
-      ratingDice: ratings[rating],
-      cut,
-    }
-
-    const [roll, outcome] = await Dice.rollPool(dicePool)
-
-    const chatData = {
-      user: game.user._id,
-      speaker: ChatMessage.getSpeaker(),
-      content: await renderTemplate(
-        'systems/wildsea/templates/chat/roll.hbs',
-        outcome,
-      ),
-      roll,
-      sound: CONFIG.sounds.dice,
-    }
-    ChatMessage.create(chatData)
-  }
-
-  handleRatingRoll(html) {
-    const form = html[0].querySelector('form')
-    return {
-      rating: form.rating.value,
-      cut: parseInt(form.cut.value || 0),
-    }
+    // the dialog may switch to another rating than the one clicked
+    return rollRating(this.actor, data.rating, data.cut)
   }
 
   // Attacks another ship or a raider with an armament, the bite or the
   // crew's own weapons
-  async navalAttack(event) {
-    event.preventDefault()
-    return attack(this.actor, event.currentTarget.dataset.itemId)
-  }
-
-  async toggleFittingDamaged(event) {
-    const target = event.currentTarget
-    const fittingID = target.dataset.fittingId
-
-    const fitting = this.actor.items.get(fittingID)
-    const prevStatus = fitting.system.damaged
-    fitting.update({ 'system.damaged': !prevStatus })
+  async navalAttack(itemId) {
+    return attack(this.actor, itemId)
   }
 }

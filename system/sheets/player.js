@@ -1,302 +1,111 @@
 import { WILDSEA } from '../config.js'
-import { enrich, listToRows, clamp, clickModifiers } from '../helpers.js'
-import WildseaActorSheet from './actor.js'
+import { listToRows } from '../helpers.js'
+import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
 
 export default class WildseaPlayerSheet extends WildseaActorSheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/player.hbs`
+  static DEFAULT_OPTIONS = {
+    actions: {
+      // edges, skills and languages go into the dice pool
+      roll: function (_event, target) {
+        const { type, value } = target.dataset
+        const pool = game.wildsea.dicePool
+        const set = { edge: 'setEdge', skill: 'setSkill', language: 'setLanguage' }
+        if (set[type]) pool[set[type]](value)
+      },
+    },
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      width: 1000,
-      height: 750,
-    })
-  }
+  static PARTS = sheetPart('player.hbs')
 
-  async getData() {
-    const context = await super.getData()
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    const { itemTypes, system } = this.actor
+
     context.edgesList = listToRows(WILDSEA.edges, 3)
     context.skillsList = listToRows(WILDSEA.skills, 2)
     context.languagesList = listToRows(WILDSEA.languages, 2)
 
-    for (const item of this.actor.items) {
-      item.system.enrichedDetails = await enrich(item.system.details)
-    }
+    const resources = itemTypes.resource.sort(bySort)
+    context.system.resources = resources
+    for (const type of WILDSEA.resourceTypes)
+      context.system[type] = resources.filter((r) => r.system.type === type)
 
-    context.system = this.actor.system
-
-    const resources = this.actor.itemTypes.resource
-    for (const resourceType of WILDSEA.resourceTypes) {
-      context.system[resourceType] = resources
-        .filter((r) => r.system.type === resourceType)
-        .sort((a, b) => (a.sort < b.sort ? -1 : 1))
-    }
-
-    const milestones = this.actor.system.milestones
-    for (const subtype of WILDSEA.milestoneSubtypes) {
-      context.system[`milestone_${subtype}`] = milestones.filter(
+    for (const subtype of WILDSEA.milestoneSubtypes)
+      context.system[`milestone_${subtype}`] = system.milestones.filter(
         (m) => m.subtype === subtype,
       )
-    }
 
-    context.aspects = this.actor.itemTypes.aspect.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    context.temporaryTracks = this.actor.itemTypes.temporaryTrack.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
-    context.system.resources = this.actor.itemTypes.resource.sort((a, b) =>
-      a.sort < b.sort ? -1 : 1,
-    )
-
+    context.aspects = itemTypes.aspect.sort(bySort)
+    context.temporaryTracks = itemTypes.temporaryTrack.sort(bySort)
     return context
   }
 
-  activateListeners(html) {
-    if (this.isEditable) {
-      if (this.actor.isOwner) {
-        // Mire tracks
-        html.find('.mire .track').click(this.increaseMireTrack.bind(this))
-        html.find('.mire .track').contextmenu(this.decreaseMireTrack.bind(this))
-
-        // other tracks
-        html.find('.list-track .track').click(this.increaseListTrack.bind(this))
-        html
-          .find('.list-track .track')
-          .contextmenu(this.decreaseListTrack.bind(this))
-
-        // Add item
-        html.find('.addItem').click(this.addItem.bind(this))
-
-        // rollable links
-        html.find('.roll').click(this.updateRoll.bind(this))
-      }
+  async addItem({ itemType, itemSubtype }) {
+    switch (itemType) {
+      case 'aspect':
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newAspectName'),
+          type: 'aspect',
+          system: { details: game.i18n.localize('wildsea.newAspectDetails') },
+        })
+      case 'drive':
+        return this.addSlimItem('drives')
+      case 'milestone':
+        return this.addSlimItem('milestones', itemSubtype)
+      case 'mire':
+      case 'mires':
+        return this.addSlimItem('mires')
+      case 'resource':
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newResourceName'),
+          type: 'resource',
+        })
+      case 'temporaryTrack':
+        return this.addEmbeddedDocument({
+          name: game.i18n.localize('wildsea.newTemporaryTrackName'),
+          type: 'temporaryTrack',
+          system: {
+            details: game.i18n.localize('wildsea.newTemporaryTrackDetails'),
+          },
+        })
+      default:
+        return super.addItem({ itemType })
     }
-
-    super.activateListeners(html)
   }
 
   // Bloodlines, origins and posts fill in the background fields, and
   // drives, mires and milestones are added to their lists, instead of
   // being embedded as items
-  async _onDropItem(event, data) {
-    if (!this.actor.isOwner) return false
-    const item = await Item.implementation.fromDropData(data)
-    const field = item?.system?.type
-    if (item?.type !== 'attribute') return super._onDropItem(event, data)
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner) return null
+    if (item.type !== 'attribute') return super._onDropItem(event, item)
+    const field = item.system.type
 
     const slim = WILDSEA.slimDropTypes[field]
     if (slim) {
       const [itemType, subtype] = slim
-      const existing = this.actor.system[itemType] || []
-      if (existing.some((i) => i.text === item.name && (i.subtype ?? null) === subtype)) {
-        ui.notifications.warn(game.i18n.format('wildsea.slimExists', { name: item.name }))
-        return false
+      const exists = this.actor.system[itemType].some(
+        (i) => i.text === item.name && (i.subtype || null) === subtype,
+      )
+      if (exists) {
+        ui.notifications.warn(
+          game.i18n.localize('wildsea.slimExists', { name: item.name }),
+        )
+        return null
       }
-      await this.createSlimItem(itemType, item.name, subtype)
-      return false
+      return this.createSlimItem(itemType, item.name, subtype)
     }
 
     if (WILDSEA.backgroundFields.includes(field)) {
       await this.actor.update({ [`system.${field}`]: item.name })
       ui.notifications.info(
-        game.i18n.format('wildsea.backgroundSet', {
+        game.i18n.localize('wildsea.backgroundSet', {
           field: game.i18n.localize(`wildsea.${field}`),
           name: item.name,
         }),
       )
-      return false
+      return null
     }
-    return super._onDropItem(event, data)
-  }
-
-  async increaseListTrack(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const data = target.closest('.track').dataset
-
-    switch (data.itemType) {
-      case 'edge':
-        this.adjustEdge(data.itemId)
-        break
-      case 'skill':
-        this.adjustSkill(data.itemId)
-        break
-      case 'language':
-        this.adjustLanguage(data.itemId)
-      default:
-        break
-    }
-  }
-
-  async decreaseListTrack(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const data = target.closest('.track').dataset
-
-    switch (data.itemType) {
-      case 'edge':
-        this.adjustEdge(data.itemId, -1)
-        break
-      case 'skill':
-        this.adjustSkill(data.itemId, -1)
-        break
-      case 'language':
-        this.adjustLanguage(data.itemId, -1)
-      default:
-        break
-    }
-  }
-
-  async adjustEdge(key, change = 1) {
-    const currentValue = this.actor.system.edges[key] || 0
-    const newValue = clamp(currentValue + change, WILDSEA.edgeMax)
-
-    this.actor.update({
-      system: {
-        edges: {
-          [key]: newValue,
-        },
-      },
-    })
-  }
-
-  async adjustSkill(key, change = 1) {
-    const currentValue = this.actor.system.skills[key] || 0
-    const newValue = clamp(currentValue + change, WILDSEA.skillMax)
-
-    this.actor.update({
-      system: {
-        skills: {
-          [key]: newValue,
-        },
-      },
-    })
-  }
-
-  async adjustLanguage(key, change = 1) {
-    const currentValue = this.actor.system.languages[key] || 0
-    const newValue = clamp(currentValue + change, WILDSEA.languageMax)
-
-    this.actor.update({
-      system: {
-        languages: {
-          [key]: newValue,
-        },
-      },
-    })
-  }
-
-  async addItem(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const data = target.dataset
-
-    switch (data.itemType) {
-      case 'aspect':
-        this.addAspect()
-        break
-      case 'drive':
-        this.addSlimItem('drives')
-        break
-      case 'milestone':
-        this.addSlimItem('milestones', data.itemSubtype)
-        break
-      case 'mire':
-      case 'mires':
-        this.addSlimItem('mires')
-        break
-      case 'resource':
-        this.addResource()
-        break
-      case 'temporaryTrack':
-        this.addTemporaryTrack()
-        break
-      default:
-        ui.notifications.warn(
-          `Type "${data.itemType}" not recognised or not implemented`,
-        )
-        break
-    }
-  }
-
-  async addAspect() {
-    const defaultData = {}
-
-    const itemData = {
-      name: game.i18n.localize('wildsea.newAspectName'),
-      type: 'aspect',
-      system: {
-        details: game.i18n.localize('wildsea.newAspectDetails'),
-        ...defaultData,
-      },
-    }
-
-    this.addEmbeddedDocument(itemData)
-  }
-
-  async addResource() {
-    const defaultData = {}
-
-    const itemData = {
-      name: game.i18n.localize('wildsea.newResourceName'),
-      type: 'resource',
-      system: {
-        ...defaultData,
-      },
-    }
-
-    this.addEmbeddedDocument(itemData)
-  }
-
-  async addTemporaryTrack() {
-    const defaultData = {}
-
-    const itemData = {
-      name: game.i18n.localize('wildsea.newTemporaryTrackName'),
-      type: 'temporaryTrack',
-      system: {
-        details: game.i18n.localize('wildsea.newTemporaryTrackDetails'),
-        ...defaultData,
-      },
-    }
-
-    this.addEmbeddedDocument(itemData)
-  }
-
-  async increaseMireTrack(event) {
-    event.preventDefault()
-    const itemId = event.currentTarget.dataset.itemId
-    this.adjustSlimTrack(itemId, 'mires', clickModifiers(event))
-  }
-
-  async decreaseMireTrack(event) {
-    event.preventDefault()
-    const itemId = event.currentTarget.dataset.itemId
-    this.adjustSlimTrack(itemId, 'mires', clickModifiers(event), -1)
-  }
-
-  async updateRoll(event) {
-    event.preventDefault()
-    const data = event.currentTarget.dataset
-    const dicePool = game.wildsea.dicePool
-
-    switch (data.type) {
-      case 'edge':
-        dicePool.setEdge(data.value)
-        break
-      case 'skill':
-        dicePool.setSkill(data.value)
-        break
-      case 'language':
-        dicePool.setLanguage(data.value)
-        break
-    }
+    return super._onDropItem(event, item)
   }
 }

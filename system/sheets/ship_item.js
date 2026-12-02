@@ -2,128 +2,71 @@ import { WILDSEA } from '../config.js'
 import WildseaItemSheet from './item.js'
 import { renderDialog } from '../dialog.js'
 
+const RATING_MOD_DIALOG = 'systems/wildsea/templates/dialogs/design_rating_mod.hbs'
+
+const processRatingModDialog = (form) =>
+  form.rating.value
+    ? { rating: form.rating.value, value: parseInt(form.value.value || 0) }
+    : { cancelled: true }
+
+// Designs, fittings and undercrew: a description tab and the rating changes
+// the part brings to its ship
 export default class WildseaShipItemSheet extends WildseaItemSheet {
-  get template() {
-    return `${WILDSEA.root_path}/templates/sheets/ship_item.hbs`
+  static DEFAULT_OPTIONS = {
+    position: { height: 'auto' },
+    actions: {
+      addRatingMod: function () {
+        return this.editRatingMod()
+      },
+      editRatingMod: function (_event, target) {
+        return this.editRatingMod(target.dataset.ratingModId)
+      },
+      deleteRatingMod: function (_event, target) {
+        const id = target.dataset.ratingModId
+        return this.item.update({
+          'system.ratingMods': this.item.system.ratingMods.filter(
+            (m) => m.id !== id,
+          ),
+        })
+      },
+      editEffect: function (_event, target) {
+        this.item.effects
+          .get(target.dataset.effectId)
+          ?.sheet.render({ force: true })
+      },
+      deleteEffect: function (_event, target) {
+        return this.item.effects.get(target.dataset.effectId)?.delete()
+      },
+    },
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      width: 600,
-      height: 'auto',
-      tabs: [
-        {
-          navSelector: '.tabs',
-          contentSelector: '.sheet-body',
-          initial: 'main',
-        },
-      ],
-    })
-  }
+  static PARTS = WildseaItemSheet.part('ship_item.hbs')
 
-  async getData() {
-    const context = await super.getData()
-    context.hasTrack = ['undercrew'].includes(this.item.type)
+  tabGroups = { primary: 'main' }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    context.hasTrack = this.item.type === 'undercrew'
+    const active = this.tabGroups.primary
+    context.tabs = { main: '', ratingMods: '', [active]: 'active' }
     return context
   }
 
-  activateListeners(html) {
-    if (this.isEditable) {
-      if (this.item.isOwner) {
-        html.find('.addRatingMod').click(this.addRatingMod.bind(this))
-        html.find('.editRatingMod').click(this.editRatingMod.bind(this))
-        html.find('.deleteRatingMod').click(this.deleteRatingMod.bind(this))
-
-        html.find('.editEffect').click(this.editEffect.bind(this))
-        html.find('.deleteEffect').click(this.deleteEffect.bind(this))
-      }
-    }
-    super.activateListeners(html)
-  }
-
-  async addRatingMod(event) {
-    event.preventDefault()
+  /** Adds a rating mod, or edits the one with `id`. */
+  async editRatingMod(id = null) {
+    const ratingMods = foundry.utils.deepClone(this.item.system.ratingMods)
+    const current = ratingMods.find((m) => m.id === id)
 
     const data = await renderDialog(
       game.i18n.localize('wildsea.ratingMod'),
-      this.processRatingModDialog,
-      { config: WILDSEA },
-      '/systems/wildsea/templates/dialogs/design_rating_mod.hbs',
+      processRatingModDialog,
+      { config: WILDSEA, ...current },
+      RATING_MOD_DIALOG,
     )
-
     if (data.cancelled) return
 
-    data.id = foundry.utils.randomID()
-    const ratingMods =
-      this.item.system.ratingMods != null
-        ? [...this.item.system.ratingMods]
-        : []
-    ratingMods.push(data)
-
-    this.item.update({
-      system: {
-        ratingMods,
-      },
-    })
-  }
-
-  async editRatingMod(event) {
-    event.preventDefault()
-    const ratingModId = event.currentTarget.dataset.ratingModId
-    const ratingMods = this.item.system.ratingMods
-    const ratingMod = ratingMods.filter((e) => e.id === ratingModId)[0]
-
-    const data = await renderDialog(
-      game.i18n.localize('wildsea.ratingMod'),
-      this.processRatingModDialog,
-      {
-        config: WILDSEA,
-        ...ratingMod,
-      },
-      '/systems/wildsea/templates/dialogs/design_rating_mod.hbs',
-    )
-
-    if (data.cancelled) return
-
-    ratingMod.rating = data.rating
-    ratingMod.value = data.value
-
-    this.item.update({
-      system: {
-        ratingMods,
-      },
-    })
-  }
-
-  async deleteRatingMod(event) {
-    event.preventDefault()
-    const ratingModId = event.currentTarget.dataset.ratingModId
-    this.item.update({
-      system: {
-        ratingMods: this.item.system.ratingMods.filter(
-          (e) => e.id !== ratingModId,
-        ),
-      },
-    })
-  }
-
-  processRatingModDialog(html) {
-    const form = html[0].querySelector('form')
-    return {
-      rating: form.rating.value,
-      value: parseInt(form.value.value || 0),
-    }
-  }
-
-  editEffect(event) {
-    event.preventDefault()
-    const effectId = event.currentTarget.dataset.effectId
-    this.item.effects.get(effectId).sheet.render(true)
-  }
-
-  deleteEffect(event) {
-    event.preventDefault()
-    const effectId = event.currentTarget.dataset.effectId
-    this.item.deleteEmbeddedDocuments('ActiveEffect', [effectId])
+    if (current) Object.assign(current, data)
+    else ratingMods.push({ id: foundry.utils.randomID(), ...data })
+    return this.item.update({ 'system.ratingMods': ratingMods })
   }
 }

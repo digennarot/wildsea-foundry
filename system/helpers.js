@@ -1,6 +1,6 @@
 export const enrich = async (html, secrets = false) => {
   if (html)
-    return await TextEditor.enrichHTML(html, {
+    return await foundry.applications.ux.TextEditor.implementation.enrichHTML(html, {
       secrets: secrets,
       async: true,
     })
@@ -30,10 +30,30 @@ export const listToRows = (array, columns) => {
 export const clamp = (value, max, min = 0) =>
   Math.min(max, Math.max(min, value))
 
-export const deleteAndReturn = (map, key) => {
-  var a = map[key]
-  delete map[key]
-  return a
+export const bySort = (a, b) => a.sort - b.sort
+
+// Moves entry `id` next to the entries it was dropped between. A sheet may
+// show only part of a list (milestones split by subtype), so neighbours are
+// used instead of the index in what is shown. Returns null when nothing moves.
+export const moveNextTo = (list, id, { beforeId, afterId } = {}) => {
+  const from = list.findIndex((i) => i.id === id)
+  if (from < 0 || (!beforeId && !afterId)) return null
+  const items = [...list]
+  const [moved] = items.splice(from, 1)
+  const to = beforeId
+    ? items.findIndex((i) => i.id === beforeId)
+    : items.findIndex((i) => i.id === afterId) + 1
+  if (to < 0 || (!beforeId && to === 0)) return null
+  items.splice(to, 0, moved)
+  return items
+}
+
+// Marks (change > 0) or clears (change < 0) boxes of a track. Burning also
+// marks the box; un-burning clears it unless marks remain above the burns.
+export const markTrack = ({ value = 0, burn = 0, max = 0 }, change, isBurn) => {
+  if (!isBurn) return { value: clamp(value + change, max, burn), burn }
+  const newBurn = clamp(burn + change, max)
+  return { value: value <= burn ? newBurn : Math.max(value, newBurn), burn: newBurn }
 }
 
 export const clickModifiers = (event) => event.shiftKey || event.ctrlKey

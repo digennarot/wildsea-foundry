@@ -1,5 +1,5 @@
 <section class="description-editor">
   <div class="description {{#if short}}short{{/if}}">
-    {{editor content target=target button=true owner=owner editable=editable engine="prosemirror"}}
+    <prose-mirror name="{{target}}" value="{{value}}" toggled {{#unless @root.editable}}disabled{{/unless}}>{{{content}}}</prose-mirror>
   </div>
 </section>

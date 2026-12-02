@@ -2,62 +2,81 @@ import { clickModifiers } from '../../helpers.js'
 import WildseaTrack from './track.js'
 import SortableJS from '../../lib/sortable.complete.esm.js'
 
-export class WildseaTrackPanel extends Application {
-  constructor(db, options) {
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
+
+const db = () => game.wildsea.trackDatabase
+const trackId = (target) => target.closest('.track').dataset.trackId
+
+export class WildseaTrackPanel extends HandlebarsApplicationMixin(
+  ApplicationV2,
+) {
+  constructor(trackDb, options) {
     super(options)
-    this.db = db
+    this.db = trackDb
   }
 
-  static get defaultOptions() {
-    return {
-      ...super.defaultOptions,
-      id: 'wildsea-tracks-panel',
-      popOut: false,
-      template: 'systems/wildsea/templates/applications/tracks/panel.hbs',
-    }
-  }
-
-  async getData(options) {
-    const data = await super.getData(options)
-    const tracks = await this.prepareTracks()
-    return {
-      ...data,
-      options: {
-        editable: game.user.isGM,
+  static DEFAULT_OPTIONS = {
+    id: 'wildsea-tracks-panel',
+    window: { frame: false, positioned: false },
+    actions: {
+      addTrack: function (event) {
+        return this.addTrack(event)
       },
-      tracks,
+      // labels and slots are shown to players too, but only the GM edits
+      editTrack: function (_event, target) {
+        if (game.user.isGM) return this.editTrack(trackId(target))
+      },
+      deleteTrack: function (_event, target) {
+        return db().deleteTrack(trackId(target))
+      },
+      markTrack: function (event, target) {
+        if (game.user.isGM) return db().markTrack(trackId(target), clickModifiers(event))
+      },
+    },
+  }
+
+  static PARTS = {
+    panel: { template: 'systems/wildsea/templates/applications/tracks/panel.hbs' },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    return {
+      ...context,
+      options: { editable: game.user.isGM },
+      tracks: await this.prepareTracks(),
       position: game.settings.get('wildsea', 'trackPosition'),
     }
   }
 
   async prepareTracks() {
-    const tracks = game.wildsea.trackDatabase.contents
-    return tracks.map((track) => new WildseaTrack(track))
+    return db().contents.map((track) => new WildseaTrack(track))
   }
 
-  activateListeners(html) {
-    if (game.user.isGM) {
-      html.find('.addTrack').click(this.addTrack.bind(this))
-      html.find('.label').click(this.editTrack.bind(this))
-      html.find('.delete').click(this.interactWithTrack.bind(this, 'delete'))
-      html.find('.slots').click(this.interactWithTrack.bind(this, 'mark'))
-      html
-        .find('.slots')
-        .contextmenu(this.interactWithTrack.bind(this, 'unmark'))
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options)
+    if (!game.user.isGM) return
+    // a right click clears what a left click marks
+    this.element.addEventListener('contextmenu', (event) => {
+      const slots = event.target.closest('[data-action="markTrack"]')
+      if (!slots) return
+      event.preventDefault()
+      db().markTrack(trackId(slots), clickModifiers(event), -1)
+    })
+  }
 
-      new SortableJS(html.find('.track-list').get(0), {
-        animation: 200,
-        direction: 'vertical',
-        draggable: '.track',
-        dragClass: 'drag-preview',
-        ghostClass: 'drag-gap',
-        onEnd: (event) => {
-          const id = event.item.dataset.trackId
-          const newIndex = event.newDraggableIndex
-          game.wildsea.trackDatabase.moveTrack(id, newIndex)
-        },
-      })
-    }
+  async _onRender(context, options) {
+    await super._onRender(context, options)
+    if (!game.user.isGM) return
+    new SortableJS(this.element.querySelector('.track-list'), {
+      animation: 200,
+      direction: 'vertical',
+      draggable: '.track',
+      dragClass: 'drag-preview',
+      ghostClass: 'drag-gap',
+      onEnd: (event) =>
+        db().moveTrack(event.item.dataset.trackId, event.newDraggableIndex),
+    })
   }
 
   async addTrack(event) {
@@ -71,49 +90,9 @@ export class WildseaTrackPanel extends Application {
     game.wildsea.trackDatabase.addTrack({ ...data })
   }
 
-  async editTrack(event) {
-    event.preventDefault()
-    const id = event.currentTarget.closest('.track').dataset.trackId
-    const track = game.wildsea.trackDatabase.get(id)
-    const data = await game.wildsea.trackDatabase.showTrackDialog(
-      'wildsea.TRACKS.editTrack',
-      track,
-    )
+  async editTrack(id) {
+    const data = await db().showTrackDialog('wildsea.TRACKS.editTrack', db().get(id))
     if (data.cancelled) return
-
-    game.wildsea.trackDatabase.updateTrack(id, data)
-  }
-
-  handleDialogData(html) {
-    const form = html[0].querySelector('form')
-    const groups = form.groups.value
-      .trim()
-      .split(',')
-      .map((v) => v.trim())
-      .join(',')
-    return {
-      label: form.label.value.trim(),
-      groups,
-      visibility: form.visibility.value,
-    }
-  }
-
-  async interactWithTrack(action, event) {
-    event.preventDefault()
-    const id = event.currentTarget.closest('.track').dataset.trackId
-
-    switch (action) {
-      case 'mark':
-        game.wildsea.trackDatabase.markTrack(id, clickModifiers(event))
-        break
-      case 'unmark':
-        game.wildsea.trackDatabase.markTrack(id, clickModifiers(event), -1)
-        break
-      case 'delete':
-        game.wildsea.trackDatabase.deleteTrack(id)
-        break
-      default:
-        break
-    }
+    db().updateTrack(id, data)
   }
 }

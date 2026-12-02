@@ -1,311 +1,277 @@
 import { WILDSEA } from '../config.js'
-import { clamp, clickModifiers } from '../helpers.js'
+import {
+  clamp,
+  clickModifiers,
+  enrich,
+  markTrack,
+  moveNextTo,
+  renderTemplate,
+} from '../helpers.js'
 import { renderDialog } from '../dialog.js'
 import SortableJS from '../lib/sortable.complete.esm.js'
 
-export default class WildseaActorSheet extends ActorSheet {
-  async getData() {
-    const context = super.getData()
-    context.config = WILDSEA
-    context.showBurnTooltip = game.settings.get('wildsea', 'showBurnTooltip')
-    context.showAttributeTooltip = game.settings.get('wildsea', 'showAttributeTooltip')
-    return context
+const { HandlebarsApplicationMixin } = foundry.applications.api
+const { ActorSheetV2 } = foundry.applications.sheets
+
+export { bySort } from '../helpers.js'
+
+/** The single Handlebars part of a sheet. */
+export const sheetPart = (template) => ({
+  sheet: {
+    template: `${WILDSEA.root_path}/templates/sheets/${template}`,
+    scrollable: [''],
+  },
+})
+
+// player edges, skills and languages, clicked on their rank track
+const RANKS = {
+  edge: ['edges', () => WILDSEA.edgeMax],
+  skill: ['skills', () => WILDSEA.skillMax],
+  language: ['languages', () => WILDSEA.languageMax],
+}
+
+/**
+ * Shared base of every Wildsea actor sheet: one click handler for every
+ * kind of track, slim lists (drives, mires, senses…) kept on the actor, and
+ * the item and slim context menus.
+ */
+export default class WildseaActorSheet extends HandlebarsApplicationMixin(
+  ActorSheetV2,
+) {
+  static DEFAULT_OPTIONS = {
+    classes: ['wildsea-sheet', 'actor'],
+    position: { width: 1000, height: 750 },
+    window: { resizable: true },
+    form: { submitOnChange: true },
+    actions: {
+      track: function (event, target) {
+        return this.adjustTrack(event, target, 1)
+      },
+      addItem: function (_event, target) {
+        return this.addItem(target.dataset)
+      },
+      collapse: function (_event, target) {
+        return this.toggleCollapsed(target.closest('.item').dataset.itemId)
+      },
+    },
   }
 
-  activateListeners(html) {
-    if (this.isEditable) {
-      if (this.actor.isOwner) {
-        // Item context menu
-        new ContextMenu(html, '.itemContextMenu', this.itemContextMenu)
-        new ContextMenu(html, '.slimContextMenu', this.slimContextMenu)
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
+    const actor = this.actor
 
-        // collapse aspects and temp tracks
-        html.find('.item .itemContextMenu').click(this.collapseItem.bind(this))
+    const enriched = {}
+    for (const item of actor.items)
+      enriched[item.id] = await enrich(item.system.details)
 
-        // Item tracks
-        html.find('.item .track').click(this.increaseItemTrack.bind(this))
-        html.find('.item .track').contextmenu(this.reduceItemTrack.bind(this))
+    return Object.assign(context, {
+      actor,
+      // a copy: sheets add their sorted lists without touching the actor
+      system: { ...actor.system },
+      config: WILDSEA,
+      enriched,
+      enrichedDetails: await enrich(actor.system.description),
+      showBurnTooltip: game.settings.get('wildsea', 'showBurnTooltip'),
+      showAttributeTooltip: game.settings.get('wildsea', 'showAttributeTooltip'),
+    })
+  }
 
-        //reorder slim items
-        for (const list of html.find('.slim-list'))
-          this.reorderSlimListHandler(list)
-      }
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options)
+    if (!this.isEditable) return
+
+    // a right click clears what a left click marks
+    this.element.addEventListener('contextmenu', (event) => {
+      const target = event.target.closest('[data-action="track"]')
+      if (!target) return
+      event.preventDefault()
+      this.adjustTrack(event, target, -1)
+    })
+
+    this._createContextMenu(() => this.itemContextMenu(), '.itemContextMenu', {
+      fixed: true,
+    })
+    this._createContextMenu(() => this.slimContextMenu(), '.slimContextMenu', {
+      fixed: true,
+    })
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options)
+    if (this.isEditable)
+      for (const list of this.element.querySelectorAll('.slim-list'))
+        this.reorderSlimListHandler(list)
+  }
+
+  itemContextMenu() {
+    const itemOf = (el) =>
+      this.actor.items.get(el.closest('.item').dataset.itemId)
+    return [
+      {
+        name: 'wildsea.toChat',
+        icon: '<i class="fas fa-comment"></i>',
+        callback: (el) => this.sendItemToChat(itemOf(el)),
+      },
+      {
+        name: 'wildsea.edit',
+        icon: '<i class="fas fa-edit"></i>',
+        callback: (el) => itemOf(el)?.sheet.render({ force: true }),
+      },
+      {
+        name: 'wildsea.delete',
+        icon: '<i class="fas fa-trash"></i>',
+        callback: (el) => itemOf(el)?.delete(),
+      },
+    ]
+  }
+
+  slimContextMenu() {
+    const args = (el) => [el.dataset.itemId, el.dataset.itemType]
+    return [
+      {
+        name: 'wildsea.toChat',
+        icon: '<i class="fas fa-comment"></i>',
+        callback: (el) => this.sendSlimToChat(...args(el)),
+      },
+      {
+        name: 'wildsea.edit',
+        icon: '<i class="fas fa-edit"></i>',
+        callback: (el) => this.editSlimItem(...args(el)),
+      },
+      {
+        name: 'wildsea.delete',
+        icon: '<i class="fas fa-trash"></i>',
+        callback: (el) => this.removeSlimItem(...args(el)),
+      },
+    ]
+  }
+
+  /** Overridden by each sheet: what its "+" buttons add. */
+  async addItem({ itemType }) {
+    ui.notifications.warn(`Type "${itemType}" not recognised or not implemented`)
+  }
+
+  /**
+   * Marks (change 1) or clears (change -1) a box of any track on the sheet:
+   * ranks, ratings, slim tracks (mires, reputations) and item tracks.
+   * Shift or ctrl burns instead.
+   */
+  async adjustTrack(event, target, change) {
+    const { itemId, itemType } = target.dataset
+    const burn = clickModifiers(event)
+
+    if (RANKS[itemType]) {
+      const [list, max] = RANKS[itemType]
+      const current = this.actor.system[list][itemId] || 0
+      return this.actor.update({
+        [`system.${list}.${itemId}`]: clamp(current + change, max()),
+      })
     }
-    super.activateListeners(html)
+    if (itemType === 'rating') return this.adjustRating(itemId, change, burn)
+    if (Array.isArray(this.actor.system[itemType]))
+      return this.adjustSlimTrack(itemId, itemType, burn, change)
+
+    const item = this.actor.items.get(itemId)
+    if (item?.system.track)
+      return item.update({
+        'system.track': markTrack(item.system.track, change, burn),
+      })
   }
 
-  itemContextMenu = [
-    {
-      name: game.i18n.localize('wildsea.toChat'),
-      icon: '<i class="fas fa-comment"></i>',
-      callback: (element) => {
-        const itemId = element.closest('.item').data('item-id')
-        this.sendItemToChat(itemId)
-      },
-    },
-    {
-      name: game.i18n.localize('wildsea.edit'),
-      icon: '<i class="fas fa-edit"></i>',
-      callback: (element) => {
-        const itemId = element.closest('.item').data('item-id')
-        this.actor.items.get(itemId).sheet.render(true)
-      },
-    },
-    {
-      name: game.i18n.localize('wildsea.delete'),
-      icon: '<i class="fas fa-trash"></i>',
-      callback: (element) => {
-        const itemId = element.closest('.item').data('item-id')
-        this.actor.deleteEmbeddedDocuments('Item', [itemId])
-      },
-    },
-  ]
-
-  slimContextMenu = [
-    {
-      name: game.i18n.localize('wildsea.toChat'),
-      icon: '<i class="fas fa-comment"></i>',
-      callback: (element) => {
-        const itemId = element.data('item-id')
-        const itemType = element.data('item-type')
-        this.sendSlimToChat(itemId, itemType)
-      },
-    },
-    {
-      name: game.i18n.localize('wildsea.edit'),
-      icon: '<i class="fas fa-edit"></i>',
-      callback: (element) => {
-        const itemId = element.data('item-id')
-        const itemType = element.data('item-type')
-        this.editSlimItem(itemId, itemType)
-      },
-    },
-    {
-      name: game.i18n.localize('wildsea.delete'),
-      icon: '<i class="fas fa-trash"></i>',
-      callback: (element) => {
-        const itemId = element.data('item-id')
-        const itemType = element.data('item-type')
-        this.removeSlimItem(itemId, itemType)
-      },
-    },
-  ]
+  async adjustRating(rating, change, isBurn) {
+    const track = this.actor.system.ratings?.[rating]
+    if (!track) return
+    return this.actor.update({
+      [`system.ratings.${rating}`]: markTrack(
+        { ...track, max: track.max || 6 },
+        change,
+        isBurn,
+      ),
+    })
+  }
 
   async addEmbeddedDocument(itemData) {
     const docs = await this.actor.createEmbeddedDocuments('Item', [itemData])
-    docs.forEach((item) => item.sheet.render(true))
+    docs.forEach((item) => item.sheet.render({ force: true }))
+  }
+
+  slimList(itemType) {
+    return foundry.utils.deepClone(this.actor.system[itemType] ?? [])
   }
 
   async addSlimItem(itemType, itemSubtype = null) {
     const data = await renderDialog(
-      game.i18n.format('wildsea.newSlim', {
+      game.i18n.localize('wildsea.newSlim', {
         type: game.i18n.localize(`wildsea.${itemType}`),
       }),
-      this.processSlimDialog,
+      processSlimDialog,
     )
-
     if (data.cancelled) return
-
     return this.createSlimItem(itemType, data.text, itemSubtype)
   }
 
   async createSlimItem(itemType, text, itemSubtype = null) {
-    const id = foundry.utils.randomID()
-    const slimData = {
-      id,
+    const slim = {
+      id: foundry.utils.randomID(),
       text,
-      ...(WILDSEA.slimDefaults[itemType] || {}),
+      ...foundry.utils.deepClone(WILDSEA.slimDefaults[itemType] || {}),
     }
-
-    if (itemSubtype) slimData['subtype'] = itemSubtype
-
-    let items = []
-
-    if (this.actor.system[itemType] != null) {
-      items = [...this.actor.system[itemType]]
-      items.push(slimData)
-    } else {
-      items.push(slimData)
-    }
+    if (itemSubtype) slim.subtype = itemSubtype
 
     return this.actor.update({
-      system: {
-        [itemType]: items,
-      },
+      [`system.${itemType}`]: [...this.slimList(itemType), slim],
     })
   }
 
   async editSlimItem(itemId, itemType) {
-    const items = this.actor.system[itemType]
-    const item = items.filter((i) => i.id === itemId)[0]
+    const items = this.slimList(itemType)
+    const item = items.find((i) => i.id === itemId)
+    if (!item) return
 
-    if (item) {
-      const data = await renderDialog(
-        game.i18n.format('wildsea.editSlim', {
-          type: game.i18n.localize(`wildsea.${itemType}`),
-        }),
-        this.processSlimDialog,
-        item,
-      )
+    const data = await renderDialog(
+      game.i18n.localize('wildsea.editSlim', {
+        type: game.i18n.localize(`wildsea.${itemType}`),
+      }),
+      processSlimDialog,
+      item,
+    )
+    if (data.cancelled || !data.text) return
 
-      if (data.cancelled || !data.text) return
-
-      item.text = data.text
-      this.actor.update({
-        system: {
-          [itemType]: items,
-        },
-      })
-    }
-  }
-
-  processSlimDialog(html) {
-    const form = html[0].querySelector('form')
-    return { text: form.text.value.trim() }
+    item.text = data.text
+    return this.actor.update({ [`system.${itemType}`]: items })
   }
 
   async adjustSlimTrack(itemId, itemType, isBurn, value = 1) {
-    const items = [...this.actor.system[itemType]]
-    const item = items.filter((i) => i.id === itemId)[0]
+    const items = this.slimList(itemType)
+    const item = items.find((i) => i.id === itemId)
+    if (!item?.track) return
 
-    if (item) {
-      const marks = item.track.value
-      const burns = item.track.burn
-      const max = item.track.max
-
-      if (isBurn) {
-        const newBurn = clamp(burns + value, max)
-        item.track.burn = newBurn
-
-        if (marks <= burns) {
-          item.track.value = newBurn
-        }
-      } else {
-        item.track.value = clamp(marks + value, max, burns)
-      }
-
-      this.actor.update({
-        system: {
-          [itemType]: items,
-        },
-      })
-    }
+    Object.assign(item.track, markTrack(item.track, value, isBurn))
+    return this.actor.update({ [`system.${itemType}`]: items })
   }
 
   async removeSlimItem(itemId, itemType) {
-    this.actor.update({
-      system: {
-        [itemType]: this.actor.system[itemType].filter(
-          (item) => item.id !== itemId,
-        ),
-      },
+    return this.actor.update({
+      [`system.${itemType}`]: this.slimList(itemType).filter(
+        (i) => i.id !== itemId,
+      ),
     })
   }
 
   async sendSlimToChat(itemId, itemType) {
-    const item = this.actor.system[itemType].filter((i) => i.id === itemId)[0]
-    if (item) {
-      item.title = game.i18n.localize(`wildsea.${itemType}`)
-
-      const template = 'systems/wildsea/templates/chat/slim.hbs'
-      const html = await renderTemplate(template, item)
-
-      ChatMessage.create({
-        user: game.user._id,
-        speaker: ChatMessage.getSpeaker(),
-        content: html,
-      })
-    }
+    const item = this.slimList(itemType).find((i) => i.id === itemId)
+    if (!item) return
+    item.title = game.i18n.localize(`wildsea.${itemType}`)
+    return postToChat('systems/wildsea/templates/chat/slim.hbs', item)
   }
 
-  async sendItemToChat(itemId) {
+  async sendItemToChat(item) {
+    if (item) return postToChat('systems/wildsea/templates/chat/item.hbs', item)
+  }
+
+  async toggleCollapsed(itemId) {
     const item = this.actor.items.get(itemId)
-    if (item) {
-      const template = 'systems/wildsea/templates/chat/item.hbs'
-      const html = await renderTemplate(template, item)
-
-      ChatMessage.create({
-        user: game.user._id,
-        speaker: ChatMessage.getSpeaker(),
-        content: html,
-      })
-    }
-  }
-
-  async increaseItemTrack(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const itemId = target.dataset.itemId
-    const item = this.actor.items.get(itemId)
-
-    this.itemTrackUpdate(item, clickModifiers(event))
-  }
-
-  async reduceItemTrack(event) {
-    event.preventDefault()
-
-    const target = event.currentTarget
-    const itemId = target.dataset.itemId
-    const item = this.actor.items.get(itemId)
-
-    this.itemTrackUpdate(item, clickModifiers(event), -1)
-  }
-
-  //updateValue is positive for add, negative for subtract.
-  async itemTrackUpdate(item, isBurn, updateValue = 1) {
-    const marks = item.system.track.value
-    const burns = item.system.track.burn
-    const max = item.system.track.max
-
-    let update = {
-      system: {
-        track: {
-          value: marks,
-          burn: burns,
-        },
-      },
-    }
-
-    if (isBurn) {
-      const newBurn = clamp(burns + updateValue, max)
-
-      update.system.track.burn = newBurn
-      if (marks <= burns) {
-        update.system.track.value = newBurn
-      }
-    } else {
-      const newValue = clamp(marks + updateValue, max, burns)
-      update.system.track.value = newValue
-    }
-    item.update({ ...update })
-  }
-
-  async collapseItem(event) {
-    event.preventDefault()
-    const itemElement = event.currentTarget.closest('.item')
-    const itemId = itemElement.dataset.itemId
-    $(itemElement)
-      .find('.drawer')
-      .slideToggle({
-        done: () => {
-          this.toggleVisibility(itemId)
-        },
-      })
-  }
-
-  toggleVisibility(itemId) {
-    const item = this.actor.items.get(itemId)
-
-    if (item) {
-      const visible = !item.system.collapsed ? false : true
-
-      item.update({
-        system: {
-          collapsed: !visible,
-        },
-      })
-    }
+    if (item) return item.update({ 'system.collapsed': !item.system.collapsed })
   }
 
   reorderSlimListHandler(list) {
@@ -316,25 +282,41 @@ export default class WildseaActorSheet extends ActorSheet {
       dragClass: 'drag-preview',
       ghostClass: 'drag-gap',
       onEnd: (event) => {
-        const id = event.item.dataset.itemId
-        const itemType = event.item.dataset.itemType
-        const newIndex = event.newDraggableIndex
-        this.moveSlimItem(id, newIndex, itemType)
+        const { itemId, itemType } = event.item.dataset
+        const neighbour = (el) =>
+          el?.matches('.slim-item') ? el.dataset.itemId : undefined
+        this.moveSlimItem(itemId, itemType, {
+          beforeId: neighbour(event.item.nextElementSibling),
+          afterId: neighbour(event.item.previousElementSibling),
+        })
       },
     })
   }
 
-  moveSlimItem(id, newIndex, itemType) {
-    const items = this.actor.system[itemType]
+  moveSlimItem(id, itemType, neighbours) {
+    const items = moveNextTo(this.slimList(itemType), id, neighbours)
+    if (items) return this.actor.update({ [`system.${itemType}`]: items })
+  }
 
-    const item = items.find((i) => i.id === id)
-    items.splice(items.indexOf(item), 1)
-    items.splice(newIndex, 0, item)
-
-    this.actor.update({
-      system: {
-        [itemType]: items,
-      },
-    })
+  /**
+   * A dropped faction journal (flags.wildsea.faction): undefined when the
+   * drop is no journal at all, null when it is a journal to refuse.
+   */
+  async dropFaction(event) {
+    const TextEditor = foundry.applications.ux.TextEditor.implementation
+    const data = TextEditor.getDragEventData(event)
+    if (!['JournalEntry', 'JournalEntryPage'].includes(data.type)) return
+    let doc = await fromUuid(data.uuid)
+    if (doc?.documentName === 'JournalEntryPage') doc = doc.parent
+    return doc?.getFlag('wildsea', 'faction') && this.actor.isOwner ? doc : null
   }
 }
+
+const processSlimDialog = (form) => ({ text: form.text.value.trim() })
+
+const postToChat = async (template, data) =>
+  ChatMessage.create({
+    author: game.user.id,
+    speaker: ChatMessage.getSpeaker(),
+    content: await renderTemplate(template, data),
+  })

@@ -20,12 +20,11 @@ export default class WildseaActor extends Actor {
       ['design', 'fitting', 'undercrew'].includes(i.type),
     )) {
       for (const ratingMod of item.system.ratingMods) {
-        const max = this.system.ratings[ratingMod.rating].max
+        // a mod saved without a rating must not break the whole ship
+        const rating = this.system.ratings[ratingMod.rating]
+        if (!rating) continue
 
-        this.system.ratings[ratingMod.rating].max = clamp(
-          max + parseInt(ratingMod.value),
-          8,
-        )
+        rating.max = clamp(rating.max + (parseInt(ratingMod.value) || 0), 8)
       }
     }
   }

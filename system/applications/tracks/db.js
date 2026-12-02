@@ -1,6 +1,10 @@
 import { renderDialog } from '../../dialog.js'
-import { clamp } from '../../helpers.js'
+import { clamp, markTrack } from '../../helpers.js'
 import { WILDSEA } from '../../config.js'
+
+// Boxes of a track written as groups, such as "3,2" or "3|2"
+const trackMax = (groups) =>
+  groups.split(/[,\|]/).reduce((total, group) => total + (parseInt(group) || 0), 0)
 
 export class WildseaTrackDatabase extends Collection {
   getTrackData() {
@@ -16,8 +20,7 @@ export class WildseaTrackDatabase extends Collection {
     )
   }
 
-  handleDialogData(html) {
-    const form = html[0].querySelector('form')
+  handleDialogData(form) {
     const groups = form.groups.value
       .trim()
       .split(',')
@@ -38,9 +41,7 @@ export class WildseaTrackDatabase extends Collection {
       )
 
     const tracks = this.getTrackData()
-    const max = data.groups.split(/[,\|]/).reduce((total, current) => {
-      return total + parseInt(current)
-    }, 0)
+    const max = trackMax(groups)
     const newTrack = {
       id: foundry.utils.randomID(),
       ...data,
@@ -60,9 +61,7 @@ export class WildseaTrackDatabase extends Collection {
       )
 
     const tracks = this.getTrackData()
-    const max = data.groups.split(/[,\|]/).reduce((total, current) => {
-      return total + (parseInt(current) || 0)
-    }, 0)
+    const max = trackMax(groups)
     const burn = clamp(tracks[id].burn, max)
     const value = clamp(tracks[id].value, max)
 
@@ -95,12 +94,7 @@ export class WildseaTrackDatabase extends Collection {
 
   markTrack(id, burn = false, amount = 1) {
     const tracks = this.getTrackData()
-    if (burn) {
-      tracks[id].burn = clamp(tracks[id].burn + amount, tracks[id].max)
-    } else {
-      tracks[id].value += amount
-    }
-    tracks[id].value = clamp(tracks[id].value, tracks[id].max, tracks[id].burn)
+    tracks[id] = { ...tracks[id], ...markTrack(tracks[id], amount, burn) }
     game.settings.set('wildsea', 'activeTracks', tracks)
   }
 

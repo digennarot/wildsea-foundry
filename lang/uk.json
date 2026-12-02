@@ -31,6 +31,7 @@
     "details": "Деталі",
     "dicePoolTitle": "Набір Кубиків",
     "diceRating": "{label} (+{value}d)",
+    "rollTitle": "Кидок",
     "disaster": "Катастрофа",
     "disasterDescription": "Невдача, яка також вносить ускладнення або певні наслідки у розповіді. Якщо ви впливаєте на трек, зазвичай це взагалі не дозволяє додати або прибрати позначку.",
     "drives": "Прагнення",
@@ -227,7 +228,10 @@
     "WARNINGS": {
       "effectDeprecationTitle": "Ефекти застаріли",
       "effectDeprecationBody": "Починаючи з наступної версії, ActiveEffects більше не буде найкращим методом зміни Рейтингу Корабля. Вам слід видалити будь-які ActiveEffects із предметів Корабля та перенести ваші модифікатори Рейтингу на нову вкладку «Модифікатори Рейтингу»."
-    }
+    },
+    "migrationStart": "Migrating the world to the new data format, do not close Foundry…",
+    "migrationDone": "World migration complete.",
+    "migrationFailed": "Migration: {count} documents could not be updated, see the console (F12)."
   },
   "SETTINGS": {
     "showBurnTooltip": {

@@ -1,87 +1,44 @@
-<div class="wildsea">
-  <h3>
-    Roll
-  </h3>
-  <div class="flexcol spaced">
-    <div class="dice-roll" data-action="expandRoll">
-      <div class="dice-result">
-        <h4 class="corners dice-formula">
-          {{displayFormula}}
-        </h4>
-        <div class="dice-tooltip">
-          <div class="flexcol spaced">
-            {{#if dicePool.edge}}
-              <div class="flexrow spaced">
-                <label class="padded flex2">{{localize "wildsea.edge"}}</label>
-                <div class="padded flex2">{{localize (concat "wildsea." dicePool.edge)}}</div>
-                <div class="center corners light-transparent padded">
-                  +{{dicePool.edgeDice}}d
-                </div>
-              </div>
-            {{/if}}
+<div class="wildsea wildsea-roll {{resultText}}">
+  <header class="roll-header">
+    <h3>{{#if title}}{{title}}{{else}}{{localize "wildsea.rollTitle"}}{{/if}}</h3>
+    <span class="roll-formula">{{displayFormula}}</span>
+  </header>
 
-            {{#if dicePool.rating}}
-              <div class="flexrow spaced">
-                <label class="padded flex2">{{localize "wildsea.rating"}}</label>
-                <div class="padded flex2">{{localize (concat "wildsea." dicePool.rating)}}</div>
-                <div class="center corners light-transparent padded">
-                  +{{dicePool.ratingDice}}d
-                </div>
-              </div>
-            {{/if}}
+  <ol class="roll-dice">
+    {{#each dice as |die|}}
+    <li class="roll-die{{#if die.top}} top{{/if}}{{#if die.cut}} cut{{/if}}{{#if die.twin}} twin{{/if}}"
+        aria-label="{{die.value}}">
+      {{dieFace die.value}}
+      {{#if die.top}}<span>{{localize "wildsea.TRAY.topDie"}}</span>{{/if}}
+      {{#if die.cut}}<span>{{localize "wildsea.TRAY.cutDie"}}</span>{{/if}}
+    </li>
+    {{/each}}
+  </ol>
 
-            {{#if dicePool.skillType}}
-              <div class="flexrow spaced">
-                <label class="padded flex2">{{localize (concat "wildsea." dicePool.skillType)}}</label>
-                <div class="padded flex2">{{localize (concat "wildsea." dicePool.skillKey)}}</div>
-                <div class="center corners light-transparent padded">
-                  +{{dicePool.skillDice}}d
-                </div>
-              </div>
-            {{/if}}
+  {{#if dicePool}}
+  <p class="roll-pool">
+    {{#if dicePool.edge}}<span>{{localize "wildsea.edge"}} <b>{{localize (concat "wildsea." dicePool.edge)}} +{{dicePool.edgeDice}}d</b></span>{{/if}}
+    {{#if dicePool.rating}}<span>{{localize "wildsea.rating"}} <b>{{localize (concat "wildsea." dicePool.rating)}} +{{dicePool.ratingDice}}d</b></span>{{/if}}
+    {{#if dicePool.skillKey}}<span>{{localize (concat "wildsea." dicePool.skillType)}} <b>{{localize (concat "wildsea." dicePool.skillKey)}} +{{dicePool.skillDice}}d</b></span>{{/if}}
+    {{#if (gt dicePool.advantage 0)}}<span>{{localize "wildsea.advantage"}} <b>+{{dicePool.advantage}}d</b></span>{{/if}}
+    {{#if (gt dicePool.cut 0)}}<span>{{localize "wildsea.cut"}} <b>{{dicePool.cut}}</b></span>{{/if}}
+  </p>
+  {{/if}}
 
-            {{#if (gt dicePool.advantage 0)}}
-              <div class="flexrow spaced">
-                <label class="padded flex2">{{localize "wildsea.advantage"}}</label>
-                <div class="padded flex2"></div>
-                <div class="center corners light-transparent padded">
-                  +{{dicePool.advantage}}d
-                </div>
-              </div>
-            {{/if}}
-            
-            {{#if (gt dicePool.cut 0)}}
-              <div class="flexrow spaced">
-                <label class="padded flex2">{{localize "wildsea.cut"}}</label>
-                <div class="padded flex2"></div>
-                <div class="center corners light-transparent padded">
-                  {{dicePool.cut}}
-                </div>
-              </div>
-            {{/if}}
-          </div>
+  {{#if notes}}
+  <p class="roll-notes">{{notes}}</p>
+  {{/if}}
 
-          <hr />
-          
-          <!-- results -->
-          <ol class="dice-rolls">
-            {{#each results as |result|}}
-              <li class="roll die d6{{#if result.cut}} cut{{/if}}{{#if result.max}} max{{/if}}">{{result.result}}</li>
-            {{/each}}
-          </ol>
-        </div>
-        <h4 class="corners dice-total">
-          {{total}}
-        </h4>
-        <h3 class="corners dark padded center" data-tooltip="{{localize (concat "wildsea." resultText "Description")}}">
-          {{localize (concat "wildsea." resultText)}}
-        </h3>
-        {{#if twist}}
-        <h4 class="center corners mid padded" data-tooltip="{{localize "wildsea.twistDescription"}}">
-          {{localize "wildsea.twist"}}
-        </h4>
-        {{/if}}
-      </div>
-    </div>
+  <div class="roll-outcome">
+    <span class="roll-total">{{total}}</span>
+    <h4>{{localize (concat "wildsea." resultText)}}</h4>
+    <p>{{#if outcomeText}}{{outcomeText}}{{else}}{{localize (concat "wildsea." resultText "Description")}}{{/if}}</p>
   </div>
+
+  {{#if twist}}
+  <div class="roll-twist">
+    <h4>{{localize "wildsea.twist"}}!</h4>
+    <p>{{#if twistText}}{{twistText}}{{else}}{{localize "wildsea.twistDescription"}}{{/if}}</p>
+  </div>
+  {{/if}}
 </div>

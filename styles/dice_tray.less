@@ -2,18 +2,49 @@
 
 @import url(./config.less);
 
+// d6 faces drawn by the dieFace helper: pips on a 3×3 grid
+.die-face {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: 14%;
+  border-radius: 22%;
+  background: var(--die, @mid-bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+
+  .pip {
+    width: 72%;
+    height: 72%;
+    place-self: center;
+    border-radius: 50%;
+    background: var(--pip, @white);
+  }
+  .r1 { grid-row: 1; }
+  .r2 { grid-row: 2; }
+  .r3 { grid-row: 3; }
+  .c1 { grid-column: 1; }
+  .c2 { grid-column: 2; }
+  .c3 { grid-column: 3; }
+}
+
 .wildsea-dice-tray {
   position: fixed;
   z-index: var(--z-index-ui);
-  width: 18rem;
+  width: 19rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0 0.35rem 0.35rem;
-  border-radius: 0.25rem;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0.5rem;
+  border: 1px solid #4a4939;
+  border-radius: 0.4rem;
   background: @dark-bg;
   color: @white;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
   pointer-events: all;
   .body-font();
   font-size: 0.8rem;
@@ -22,15 +53,15 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    margin: 0 -0.35rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.25rem 0.25rem 0 0;
+    margin: 0 -0.5rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem 0.4rem 0 0;
     background: @mid-bg;
     cursor: grab;
     user-select: none;
     touch-action: none;
     .title-font();
-    font-size: 1rem;
+    font-size: 1.1rem;
 
     &:active {
       cursor: grabbing;
@@ -40,47 +71,55 @@
   button {
     margin: 0;
     color: @white;
-    background: @mid-bg;
-    border: 1px solid @light-bg;
-    border-radius: 0.25rem;
+    background: #3b3a29;
+    border: 1px solid #5a5946;
+    border-radius: 0.4rem;
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: @light-bg;
+      background: #4a4935;
+    }
+    &:focus-visible {
+      outline: 2px solid @yellow;
+      outline-offset: 2px;
     }
     &:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: default;
     }
   }
 
   .tray-dice {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 0.25rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.3rem;
   }
 
   .tray-die {
-    height: 2rem;
-    font-size: 1.4rem;
-    line-height: 1;
-    opacity: 0.55;
+    --die: @mid-bg;
+    aspect-ratio: 1;
+    padding: 0.2rem;
+    opacity: 0.5;
+    transition: transform 0.12s;
 
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
     &.active {
       opacity: 1;
-      background: @light-bg;
+      border-color: #8c8b72;
     }
     &.selected {
-      background: @yellow;
+      --die: @dark-bg;
       border-color: @yellow;
-      color: @black;
+      box-shadow: inset 0 0 0 2px @yellow;
     }
   }
 
   .tray-row {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
   }
 
   .tray-label {
@@ -90,158 +129,261 @@
   .tray-cut {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
 
     .tray-step {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 2.2rem;
+      height: 2.2rem;
       padding: 0;
-      font-size: 0.7rem;
+      font-size: 0.8rem;
     }
 
     .tray-cut-value {
       min-width: 1rem;
       text-align: center;
-      font-weight: bold;
+      .title-font();
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+  }
+
+  .tray-cut-marks {
+    display: flex;
+    gap: 2px;
+
+    i {
+      width: 0.35rem;
+      height: 0.8rem;
+      border-radius: 2px;
+      background: #4a4939;
+
+      &.on {
+        background: @red;
+      }
     }
   }
 
   .tray-context {
     flex: 1;
     min-width: 0;
-    height: 1.5rem;
+    height: 2.2rem;
   }
 
   .tray-no-pool-label {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
   }
 
   .tray-roll {
     flex: 1;
-    height: 1.75rem;
+    height: 2.6rem;
     background: @green;
     border-color: @green;
     .title-font();
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     line-height: 1;
+
+    &:hover:not(:disabled) {
+      background: @green;
+      filter: brightness(1.1);
+    }
   }
 }
 
-.wildsea-tray-roll {
+// Chat card of every roll: dice pool, ship ratings, tray, ship combat
+.wildsea-roll {
   --outcome: @red;
-  --outcome-bg: fade(@red, 15%);
+  --outcome-ink: darken(@red, 12%);
+  --outcome-bg: fade(@red, 14%);
 
   &.triumph {
     --outcome: @green;
+    --outcome-ink: darken(@green, 22%);
     --outcome-bg: fade(@green, 20%);
   }
   &.conflict {
     --outcome: @yellow;
+    --outcome-ink: darken(@yellow, 25%);
     --outcome-bg: fade(@yellow, 20%);
   }
 
   overflow: hidden;
-  border: 2px solid var(--outcome);
-  border-radius: 0.25rem;
+  border: 1px solid #c9c7b8;
+  border-radius: 0.35rem;
+  background: @white;
+  color: @black;
 
-  .tray-roll-header {
+  .roll-header {
     display: flex;
     justify-content: space-between;
-    padding: 0.25rem 0.5rem;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.3rem 0.6rem 0.1rem;
     background: @dark-bg;
     color: @white;
-    .title-font();
-    font-size: 1.3rem;
-
-    .tray-roll-formula {
-      opacity: 0.7;
-    }
-  }
-
-  .tray-roll-dice {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0.5rem;
-    list-style: none;
-  }
-
-  .tray-roll-die {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 2px solid @mid-bg;
-    border-radius: 0.3rem;
-    background: @white;
-    color: @black;
-    font-weight: bold;
-    font-size: 1.1rem;
-
-    &.top {
-      background: var(--outcome);
-      border-color: var(--outcome);
-      color: @white;
-    }
-    &.cut {
-      background: #ccc;
-      border-style: dashed;
-      color: #888;
-      text-decoration: line-through;
-      opacity: 0.7;
-    }
-  }
-
-  .tray-roll-notes {
-    margin: 0 0 0.35rem;
-    text-align: center;
-    font-size: 0.75rem;
-    opacity: 0.7;
-  }
-
-  .tray-roll-outcome {
-    padding: 0.35rem 0.5rem;
-    border-top: 1px solid var(--outcome);
-    background: var(--outcome-bg);
-    text-align: center;
 
     h3 {
       margin: 0;
       border: none;
-      color: var(--outcome);
+      color: inherit;
       .title-font();
-      font-size: 1.8rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      font-size: 1.4rem;
     }
-    p {
-      margin: 0;
-      font-size: 0.8rem;
+    .roll-formula {
+      .title-font();
+      font-size: 1.15rem;
+      opacity: 0.75;
+      white-space: nowrap;
     }
   }
 
-  .tray-roll-twist {
-    padding: 0.35rem 0.5rem;
+  .roll-dice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.6rem 0.6rem 0.4rem;
+    list-style: none;
+  }
+
+  .roll-die {
+    --die: @mid-bg;
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    width: 2.1rem;
+    .title-font();
+    font-size: 0.85rem;
+    line-height: 1;
+    color: @mid-bg;
+
+    .die-face {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
+
+    &.top {
+      --die: @dark-bg;
+      width: 2.9rem;
+      color: var(--outcome-ink);
+
+      .die-face {
+        width: 2.9rem;
+        height: 2.9rem;
+        filter: drop-shadow(0 3px 0 var(--outcome));
+      }
+    }
+
+    &.twin::after {
+      content: '';
+      width: 100%;
+      height: 0.25rem;
+      border-radius: 2px;
+      background: @purple;
+    }
+
+    &.cut {
+      --die: @light-bg;
+      width: auto;
+      white-space: nowrap;
+
+      .die-face {
+        width: 1.6rem;
+        height: 1.6rem;
+        opacity: 0.55;
+        transform: rotate(-12deg);
+      }
+    }
+
+    // the first cut die starts after a rule
+    &:not(.cut) + .cut {
+      margin-left: 0.4rem;
+      padding-left: 0.6rem;
+      border-left: 1px solid #d6d4c6;
+    }
+  }
+
+  .roll-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.7rem;
+    margin: 0;
+    padding: 0 0.6rem 0.5rem;
+    font-size: 0.75rem;
+    color: @mid-bg;
+
+    b {
+      color: @black;
+    }
+
+    // a pool with only dice counts (as from Ship Combat) has nothing to list
+    &:not(:has(span)) {
+      display: none;
+    }
+  }
+
+  .roll-notes {
+    margin: 0;
+    padding: 0.3rem 0.6rem;
+    border-top: 1px solid #e0dfd3;
+    background: #efeee6;
+    font-size: 0.75rem;
+    color: @mid-bg;
+  }
+
+  .roll-outcome {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.1rem 0.6rem;
+    padding: 0.4rem 0.6rem 0.5rem;
+    border-top: 3px solid var(--outcome);
+    background: var(--outcome-bg);
+
+    .roll-total {
+      grid-row: span 2;
+      min-width: 1ch;
+      text-align: center;
+      color: var(--outcome-ink);
+      .title-font();
+      font-size: 2.6rem;
+      line-height: 0.9;
+    }
+    h4 {
+      margin: 0;
+      border: none;
+      color: var(--outcome-ink);
+      .title-font();
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    p {
+      grid-column: 2;
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+  }
+
+  .roll-twist {
+    padding: 0.4rem 0.6rem;
     background: @purple;
     color: @white;
-    text-align: center;
+    font-size: 0.75rem;
 
     h4 {
       margin: 0;
       border: none;
+      color: inherit;
       .title-font();
       font-size: 1.4rem;
-      text-transform: uppercase;
+      line-height: 1;
     }
     p {
       margin: 0;
-      font-size: 0.8rem;
     }
   }
 }

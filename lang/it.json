@@ -32,6 +32,7 @@
     "details": "Dettagli",
     "dicePoolTitle": "Riserva di Dadi",
     "diceRating": "{label} (+{value}d)",
+    "rollTitle": "Tiro",
     "disaster": "Disastro",
     "disasterDescription": "Un fallimento che introduce anche una complicazione narrativa o uno svantaggio di qualche tipo. Se stai agendo su un tracciato, di solito non puoi né segnare né ripulire alcuna casella.",
     "drives": "Motivazioni",
@@ -237,6 +238,7 @@
       "allCut": "Riduzione {cut}: tutti i dadi rimossi",
       "downgraded": "il trionfo conta come conflitto",
       "cutDie": "Ridotto",
+      "topDie": "Conta",
       "CONTEXTS": {
         "action": {
           "label": "Azione",
@@ -403,7 +405,10 @@
       "partHint": "I pericoli subiscono una casella in meno dai danni a cui resistono e una in più da quelli a cui sono deboli (ctrl+clic per scegliere più tipi).",
       "newPartName": "Nuova Parte",
       "newPartDetails": "<p>Una parte della nave o della ciurma predonica, come gli armamenti di coperta, la squadra d'abbordaggio o il motore.</p>"
-    }
+    },
+    "migrationStart": "Migrazione del mondo al nuovo formato dati in corso, non chiudere Foundry…",
+    "migrationDone": "Migrazione del mondo completata.",
+    "migrationFailed": "Migrazione: {count} documenti non aggiornati, vedi la console (F12)."
   },
   "SETTINGS": {
     "showBurnTooltip": {

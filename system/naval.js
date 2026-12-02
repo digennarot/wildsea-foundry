@@ -1,5 +1,5 @@
 import { WILDSEA } from './config.js'
-import { renderTemplate } from './helpers.js'
+import { markTrack, renderTemplate } from './helpers.js'
 import { renderDialog } from './dialog.js'
 import * as Dice from './dice.js'
 import {
@@ -10,7 +10,6 @@ import {
   isDisabled,
   isFull,
   isSafeRam,
-  markTrack,
   marksFor,
   shipRatingDice,
   weaponKind,
@@ -64,13 +63,13 @@ export const navalTargets = (attacker, types = ['raider', 'ship']) => {
 
 const postCard = async (template, data, speakerActor, flags = {}) =>
   ChatMessage.create({
-    user: game.user.id,
+    author: game.user.id,
     speaker: ChatMessage.getSpeaker({ actor: speakerActor }),
     content: await renderTemplate(`${TEMPLATES}/chat/${template}`, data),
     flags: { wildsea: flags },
   })
 
-const rollRating = async (actor, rating, cut) => {
+export const rollRating = async (actor, rating, cut) => {
   const dice = ratingDice(actor)[rating]
   const [roll, outcome] = await Dice.rollPool({
     rating,
@@ -79,7 +78,7 @@ const rollRating = async (actor, rating, cut) => {
   })
 
   await ChatMessage.create({
-    user: game.user.id,
+    author: game.user.id,
     speaker: ChatMessage.getSpeaker({ actor }),
     content: await renderTemplate(`${TEMPLATES}/chat/roll.hbs`, outcome),
     rolls: [roll],
@@ -106,8 +105,7 @@ export const attack = async (attacker, itemId = null) => {
 
   const data = await renderDialog(
     localize('wildsea.NAVAL.attack'),
-    (html) => {
-      const form = html[0].querySelector('form')
+    (form) => {
       return {
         target: form.target.value,
         weapon: form.weapon.value,
@@ -234,8 +232,8 @@ export const applyAttack = async (message) => {
   // the same hit marks the target once, unless the Firefly insists
   if (
     flags.applied &&
-    !(await Dialog.confirm({
-      title: localize('wildsea.NAVAL.apply'),
+    !(await foundry.applications.api.DialogV2.confirm({
+      window: { title: localize('wildsea.NAVAL.apply') },
       content: `<p>${localize('wildsea.NAVAL.alreadyApplied')}</p>`,
     }))
   )
@@ -266,11 +264,10 @@ export const applyAttack = async (message) => {
     .sort((a, b) => b.marks - a.marks)[0]
 
   const data = await renderDialog(
-    game.i18n.format('wildsea.NAVAL.applyTitle', {
+    game.i18n.localize('wildsea.NAVAL.applyTitle', {
       target: target.token?.name ?? target.name,
     }),
-    (html) => {
-      const form = html[0].querySelector('form')
+    (form) => {
       return {
         track: form.querySelector('input[name="track"]:checked')?.value,
         marks: form.marks.value,
@@ -317,8 +314,7 @@ export const damageShip = async (
 
   const data = await renderDialog(
     localize('wildsea.NAVAL.damageShip'),
-    (html) => {
-      const form = html[0].querySelector('form')
+    (form) => {
       return {
         target: form.target.value,
         rating: form.rating.value,

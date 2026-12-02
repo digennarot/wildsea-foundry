@@ -1,17 +1,32 @@
 import { getFocus, giveFocus, hijackFocus, setFocus } from './index.js'
 
-export class WildseaFocusPanel extends Application {
-  static get defaultOptions() {
-    return {
-      ...super.defaultOptions,
-      id: 'wildsea-focus-panel',
-      popOut: false,
-      template: 'systems/wildsea/templates/applications/focus/panel.hbs',
-    }
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
+
+export class WildseaFocusPanel extends HandlebarsApplicationMixin(
+  ApplicationV2,
+) {
+  static DEFAULT_OPTIONS = {
+    id: 'wildsea-focus-panel',
+    window: { frame: false, positioned: false },
+    actions: {
+      giveFocus: function (_event, target) {
+        const actor = game.actors.get(target.dataset.actorId)
+        if (!actor) return
+        if (game.user.isGM) giveFocus(actor)
+        else hijackFocus(actor)
+      },
+      clearFocus: function () {
+        setFocus(null)
+      },
+    },
   }
 
-  async getData(options) {
-    const data = await super.getData(options)
+  static PARTS = {
+    panel: { template: 'systems/wildsea/templates/applications/focus/panel.hbs' },
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options)
     const isGM = game.user.isGM
     const holder = getFocus()
     // Players can only hijack while a GM is connected to apply the request.
@@ -23,22 +38,6 @@ export class WildseaFocusPanel extends Application {
         actions.push({ id: actor.id, name: actor.name })
     }
 
-    return { ...data, holder, isGM, actions }
-  }
-
-  activateListeners(html) {
-    html.find('.focus-action').click((event) => {
-      event.preventDefault()
-      const actor = game.actors.get(event.currentTarget.dataset.actorId)
-      if (!actor) return
-
-      if (game.user.isGM) giveFocus(actor)
-      else hijackFocus(actor)
-    })
-
-    html.find('.clear-focus').click((event) => {
-      event.preventDefault()
-      setFocus(null)
-    })
+    return { ...context, holder, isGM, actions }
   }
 }

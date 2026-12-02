@@ -58,7 +58,8 @@ a.inline-roll {
   }
 }
 
-.window-app {
+.window-app,
+.wildsea-sheet {
   .window-content {
     background: @white;
     .body-font();
@@ -229,7 +230,7 @@ a.inline-roll {
 }
 
 .dialog-content {
-  form.wildsea {
+  .wildsea {
     margin-bottom: 0.5rem;
 
     .body-font();
@@ -750,3 +751,9 @@ a.inline-roll {
 @import url(./tracks.less);
 @import url(./focus.less);
 @import url(./dice_tray.less);
+
+/* AppV2 wraps the panel templates: the wrapper must not change their layout */
+#wildsea-tracks-panel,
+#wildsea-focus-panel {
+  display: contents;
+}

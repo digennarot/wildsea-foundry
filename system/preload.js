@@ -1,4 +1,5 @@
 import { stakesText } from './enrichers.js'
+import { dieFace } from './dice.js'
 
 export const loadHandlebarsPartials = () => {
   const partials = [
@@ -44,7 +45,7 @@ export const loadHandlebarsPartials = () => {
     'systems/wildsea/templates/sheets/raider/ratings.hbs',
   ]
 
-  return loadTemplates(partials)
+  return foundry.applications.handlebars.loadTemplates(partials)
 }
 
 export const loadHandlebarsHelpers = () => {
@@ -57,7 +58,6 @@ export const loadHandlebarsHelpers = () => {
     return result
   })
 
-  Handlebars.registerHelper('fieldType', (type = null) => type || 'text')
   Handlebars.registerHelper(
     'any',
     (array) =>
@@ -66,16 +66,19 @@ export const loadHandlebarsHelpers = () => {
   Handlebars.registerHelper('byKey', (array, key) => {
     return array[key]
   })
-  Handlebars.registerHelper('join', (array, glue) => array.join(glue))
   Handlebars.registerHelper('displayNumber', (value) =>
     value >= 0 ? `+${value}` : value,
   )
   // Returns a track cell which is either marked, burned, or empty based on the information provided.
   Handlebars.registerHelper('trackCell', (index, value, burn) => {
     const css_class = index <= burn ? 'burned' : index <= value ? 'checked' : ''
-    return `<li class="box ${css_class}"><span class="dot" data-index=${index}"></span></li>`
+    return `<li class="box ${css_class}"><span class="dot"></span></li>`
   })
   Handlebars.registerHelper('stakesText', (stakes) => stakesText(stakes))
+  Handlebars.registerHelper(
+    'dieFace',
+    (value) => new Handlebars.SafeString(dieFace(Number(value))),
+  )
   Handlebars.registerHelper('selectOptGroup', (values, options) => {
     const { label, selected } = options?.hash
     let html = `<optgroup label="${label}">`

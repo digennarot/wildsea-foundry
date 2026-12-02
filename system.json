@@ -19,14 +19,13 @@
       "discord": "Mutex"
     }
   ],
-  "version": "0.2.23",
+  "version": "0.2.24",
   "url": "https://github.com/digennarot/wildsea-foundry",
   "manifest": "https://github.com/digennarot/wildsea-foundry/releases/latest/download/system.json",
-  "download": "https://github.com/digennarot/wildsea-foundry/releases/download/v0.2.23/wildsea-foundry-v0.2.23.zip",
-
+  "download": "https://github.com/digennarot/wildsea-foundry/releases/download/v0.2.24/wildsea-foundry-v0.2.24.zip",
   "compatibility": {
-    "minimum": "13",
-    "verified": "14",
+    "minimum": "14",
+    "verified": "14.370",
     "maximum": "14"
   },
   "relationships": {
@@ -68,8 +67,75 @@
       "thumbnail": "systems/wildsea/assets/setup.webp"
     }
   ],
-  "esmodules": ["wildsea.js"],
-  "styles": ["styles/wildsea.css"],
+  "esmodules": [
+    "wildsea.js"
+  ],
+  "styles": [
+    "styles/wildsea.css"
+  ],
+  "documentTypes": {
+    "Actor": {
+      "player": {},
+      "ship": {},
+      "hazard": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "raider": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    },
+    "Item": {
+      "aspect": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "attribute": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "design": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "fitting": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "resource": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "shipPart": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "temporaryTrack": {
+        "htmlFields": [
+          "details"
+        ]
+      },
+      "undercrew": {
+        "htmlFields": [
+          "details"
+        ]
+      }
+    }
+  },
   "packs": [
     {
       "name": "backgrounds",
@@ -163,7 +229,20 @@
     {
       "name": "The Wildsea",
       "sorting": "m",
-      "packs": ["backgrounds", "drives_mires", "temporary_tracks", "resources", "character_aspects", "ship_aspects", "hazards", "npcs", "cargo", "passengers", "factions", "journals"]
+      "packs": [
+        "backgrounds",
+        "drives_mires",
+        "temporary_tracks",
+        "resources",
+        "character_aspects",
+        "ship_aspects",
+        "hazards",
+        "npcs",
+        "cargo",
+        "passengers",
+        "factions",
+        "journals"
+      ]
     }
   ],
   "languages": [

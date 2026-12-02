@@ -1,5 +1,5 @@
 import { WILDSEA } from './config.js'
-import { clamp } from './helpers.js'
+import { bySort, clamp } from './helpers.js'
 
 // Rules of naval battles, kept free of Foundry documents so they can be
 // tested on their own. Rulebook: ch.10 "Battaglia Navale", impact p.43,
@@ -32,15 +32,6 @@ export const marksFor = (impact, damageType = '', part = null) => {
   if (part && has(part.weaknesses)) marks += 1
   if (part && has(part.resistances)) marks -= 1
   return Math.max(0, marks)
-}
-
-// Marks (or burns) boxes the same way the sheets do when a track is clicked
-export const markTrack = ({ value = 0, burn = 0, max = 0 }, marks, isBurn) => {
-  if (isBurn) {
-    const newBurn = clamp(burn + marks, max)
-    return { value: Math.max(value, newBurn), burn: newBurn }
-  }
-  return { value: clamp(value + marks, max, burn), burn }
 }
 
 // Dice a ship rolls for each rating: one per box left unmarked
@@ -108,7 +99,7 @@ export const damageTracks = (actor, ratings = WILDSEA.shipRatings) => {
   if (mode === 'parts')
     return actor.items
       .filter((item) => item.type === 'shipPart')
-      .sort((a, b) => (a.sort < b.sort ? -1 : 1))
+      .sort(bySort)
       .map((item) => ({
         id: item.id,
         kind: 'part',

@@ -28,7 +28,7 @@ export const setFocus = async (actor) => {
 
 const focusMessage = (key, actor, data = {}) =>
   ChatMessage.create({
-    content: `<p>${game.i18n.format(key, {
+    content: `<p>${game.i18n.localize(key, {
       name: Handlebars.escapeExpression(actor.name),
     })}</p>`,
     speaker: ChatMessage.getSpeaker({ actor }),

@@ -157,7 +157,7 @@ export const ensureActiveScene = async () => {
 }
 
 const notifyError = (key, data = {}) =>
-  ui.notifications.error(game.i18n.format(`wildsea.CINEMA.${key}`, data), {
+  ui.notifications.error(game.i18n.localize(`wildsea.CINEMA.${key}`, data), {
     permanent: true,
   })
 

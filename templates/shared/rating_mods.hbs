@@ -5,7 +5,7 @@
         <tr>
           <th>{{localize "wildsea.rating"}}</th>
           <th class="right">
-            <a class="addRatingMod"><i class="fas fa-plus"></i></a>
+            <a data-action="addRatingMod" class="addRatingMod"><i class="fas fa-plus"></i></a>
           </th>
         </tr>
       </thead>
@@ -14,13 +14,13 @@
           {{#each system.ratingMods as |ratingMod|}}
             <tr>
               <td>
-                <a class="editRatingMod" data-rating-mod-id="{{ratingMod.id}}">
+                <a data-action="editRatingMod" class="editRatingMod" data-rating-mod-id="{{ratingMod.id}}">
                   {{localize (concat "wildsea." ratingMod.rating)}}
                   {{displayNumber ratingMod.value}}
                 </a>
               </td>
               <td class="right">
-                <a class="deleteRatingMod" data-rating-mod-id="{{ratingMod.id}}"><i class="fas fa-trash"></i></a>
+                <a data-action="deleteRatingMod" class="deleteRatingMod" data-rating-mod-id="{{ratingMod.id}}"><i class="fas fa-trash"></i></a>
               </td>
             </tr>
           {{/each}}
