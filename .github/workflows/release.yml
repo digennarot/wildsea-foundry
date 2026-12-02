@@ -46,7 +46,8 @@ jobs:
 
       # rules of rolls and hits; the data model tests skip without Foundry
       - name: Test
-        run: node --test test/
+        # Node 20 (the runner's) takes test files, not a folder
+        run: node --test test/models.test.js test/rules.test.js
 
       # zip whitelist of files to distribute
       - name: Build zip
