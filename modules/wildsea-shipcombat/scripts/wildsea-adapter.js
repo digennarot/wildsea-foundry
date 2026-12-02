@@ -214,17 +214,8 @@ export class WildseaAdapter extends SystemAdapter {
     const [roll, outcome] = await game.wildsea.dice.rollPool(pool)
     const SL = poolSuccessLevel(outcome)
 
-    const content = await foundry.applications.handlebars.renderTemplate(
-      'systems/wildsea/templates/chat/roll.hbs',
-      outcome,
-    )
-    const message = await ChatMessage.create({
-      author: game.user.id,
-      speaker,
+    const message = await game.wildsea.dice.postRollCard(roll, outcome, speaker, {
       flavor,
-      content,
-      rolls: [roll],
-      sound: CONFIG.sounds.dice,
       flags: { [MODULE_ID]: { SL } },
     })
     return { SL, roll, outcome, message }

@@ -40,7 +40,14 @@ import {
   detectDamageType,
   effectiveImpact,
   marksFor,
+  ratingMarks,
 } from '../system/naval_rules.js'
+
+test('a base track roll marks a box on a conflict or a disaster only', () => {
+  assert.equal(ratingMarks('triumph'), 0)
+  assert.equal(ratingMarks('conflict'), 1)
+  assert.equal(ratingMarks('disaster'), 1)
+})
 
 test('readPool cuts the highest dice and reads the best one left', () => {
   const { cutIndexes, highest, outcome } = readPool([6, 5, 2], 1)
@@ -57,11 +64,16 @@ test('readPool: doubles among kept dice are a twist, cut dice do not count', () 
   assert.equal(readPool([1, 2, 3], 0).outcome, 'disaster')
 })
 
-test('a desperate roll turns a triumph into a conflict', () => {
+test('a desperate roll turns a triumph into a conflict and nothing else', () => {
   assert.equal(isDesperate(2, 2), true)
+  assert.equal(isDesperate(0, 0), true)
   assert.equal(isDesperate(3, 2), false)
   assert.equal(readPool([6], 0, { desperate: true }).outcome, 'conflict')
+  assert.equal(readPool([5], 0, { desperate: true }).outcome, 'conflict')
+  assert.equal(readPool([3], 0, { desperate: true }).outcome, 'disaster')
   assert.equal(readPool([6], 0).outcome, 'triumph')
+  assert.throws(() => readPool([6], 1), /desperate die/)
+  assert.throws(() => readPool([], 0), /empty dice pool/)
 })
 
 test('markTrack marks, burns and clears within the track', () => {

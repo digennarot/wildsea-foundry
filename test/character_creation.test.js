@@ -1,0 +1,89 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { WILDSEA } from '../system/config.js'
+import { CREATION_CATALOG, startingRankMax } from '../system/data/creation-catalog.js'
+import { SuggestionEngine } from '../system/data/suggestion-engine.js'
+
+const draft = (mode = 'novice') => ({
+  mode,
+  budget: CREATION_CATALOG.modes[mode],
+  post: 'Navigatore',
+  edges: Object.fromEntries(WILDSEA.edges.map((key) => [key, 0])),
+  skills: Object.fromEntries(WILDSEA.skills.map((key) => [key, 0])),
+  languages: Object.fromEntries(WILDSEA.languages.map((key) => [key, 0])),
+})
+
+test('edge suggestions spend the full budget without exceeding rank one', () => {
+  const edges = SuggestionEngine.suggestEdges(draft())
+  assert.equal(Object.values(edges).reduce((sum, rank) => sum + rank, 0), 3)
+  assert.ok(Object.values(edges).every((rank) => rank <= 1))
+})
+
+test('skill and language suggestions spend the selected mode budget', () => {
+  for (const mode of ['novice', 'veteran']) {
+    const suggested = SuggestionEngine.suggestRanks(draft(mode))
+    const spent =
+      Object.values(suggested.skills).reduce((sum, rank) => sum + rank, 0) +
+      Object.values(suggested.languages).reduce((sum, rank) => sum + rank, 0) -
+      3
+    assert.equal(spent, CREATION_CATALOG.modes[mode].ranks)
+    assert.ok(
+      Object.values(suggested.skills).every(
+        (rank) => rank <= CREATION_CATALOG.modes[mode].rankMax,
+      ),
+    )
+    assert.equal(suggested.languages.lowSour, 3)
+  }
+})
+
+test('a Novice never gets a skill or language above rank 2', () => {
+  for (let run = 0; run < 50; run++) {
+    const { skills, languages } = SuggestionEngine.suggestRanks(draft('novice'))
+    assert.ok(Object.values(skills).every((rank) => rank <= 2))
+    assert.ok(
+      Object.entries(languages).every(
+        ([key, rank]) => key === 'lowSour' || rank <= 2,
+      ),
+    )
+  }
+})
+
+test('English compendium names get the same tags as the Italian ones', () => {
+  const tags = (post) => SuggestionEngine.tagsForDraft({ post })
+  assert.deepEqual([...tags('Hacker')], [...tags('Apripista')])
+  assert.deepEqual([...tags('Slinger')], [...tags('Artigliere')])
+  assert.deepEqual([...tags('Wordbearer')], [...tags('Fattorino')])
+  const background = (bloodline) =>
+    SuggestionEngine.tagsForDraft({ bloodline })
+  assert.deepEqual([...background('Ironbound')], [...background('Corazzata')])
+})
+
+test('suggested names are generated from configured Wildsea syllables', () => {
+  const name = SuggestionEngine.suggestName()
+  assert.ok(name.length > 0)
+  assert.ok(WILDSEA.nameSyllables.lowSour.some((syllable) => name.startsWith(syllable)))
+})
+
+test('name suggestions use syllables associated with the selected bloodline', () => {
+  const name = SuggestionEngine.suggestName({ bloodline: 'Ektus' })
+  assert.ok(
+    WILDSEA.nameSyllables.saprekk.some((syllable) => name.startsWith(syllable)),
+  )
+})
+
+// The starting limits the draft model uses. These run without Foundry, so
+// the release check covers them (the draft model tests need Foundry).
+test('starting limits: edges stay at 1, Low Sour at 3, skills at the mode limit', () => {
+  assert.equal(startingRankMax(CREATION_CATALOG.modes.novice, 'edges', 'grace'), 1)
+  assert.equal(startingRankMax(CREATION_CATALOG.modes.novice, 'languages', 'lowSour'), 3)
+  assert.equal(startingRankMax(CREATION_CATALOG.modes.novice, 'skills', 'brace'), 2)
+  assert.equal(startingRankMax(CREATION_CATALOG.modes.veteran, 'languages', 'cthonic'), 3)
+})
+
+test('a Novice gets 8 ranks and 4 aspects, a Wolf of the Wildsea 15 and 6', () => {
+  assert.equal(CREATION_CATALOG.modes.novice.ranks, 8)
+  assert.equal(CREATION_CATALOG.modes.novice.aspects, 4)
+  assert.equal(CREATION_CATALOG.modes.veteran.ranks, 15)
+  assert.equal(CREATION_CATALOG.modes.veteran.aspects, 6)
+})
+

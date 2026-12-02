@@ -1,8 +1,13 @@
-{{!-- Because adversaries dont have tracks, this is just a simpler version of an aspect, then i borrow the styling. --}}
-<div class="attribute aspect item" data-item-id="{{id}}">
+<div class="attribute aspect item {{#if (lookup @root.rollState.aspects id)}}roll-linked{{/if}}" data-item-id="{{id}}">
   <h3 class="light handle">
     <span data-action="collapse" class="itemContextMenu">{{name}}</span>
+    {{#if @root.quickRoll}}{{#if (eq system.type "aspect")}}
+    <button type="button" class="roll-bonus {{#if (lookup @root.rollState.aspects id)}}roll-selected{{/if}}" data-action="toggleAspectRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.aspects id)}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.bonus'}}">+1d6</button>
+    {{/if}}{{/if}}
   </h3>
+  {{#if (eq system.type "aspect")}}
+    {{> "systems/wildsea/templates/shared/track.hbs" system.track id=id type="attribute"}}
+  {{/if}}
   <div class="drawer {{#if system.collapsed}}hidden{{/if}}">
     {{{lookup @root.enriched id}}}
   </div>

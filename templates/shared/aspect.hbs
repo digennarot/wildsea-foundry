@@ -1,6 +1,9 @@
-<div class="aspect item" data-item-id="{{id}}">
+<div class="aspect item {{#if (lookup @root.rollState.aspects id)}}roll-linked{{/if}}" data-item-id="{{id}}">
   <h3 class="light handle">
     <span data-action="collapse" class="itemContextMenu">{{name}}</span>
+    {{#if @root.quickRoll}}{{#unless (eq type "temporaryTrack")}}
+    <button type="button" class="roll-bonus {{#if (lookup @root.rollState.aspects id)}}roll-selected{{/if}}" data-action="toggleAspectRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.aspects id)}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.bonus'}}">+1d6</button>
+    {{/unless}}{{/if}}
     {{#if system.stakes includeZero=true}}
     <small class="text-light-transparent">{{stakesText system.stakes}}</small>
     {{/if}}

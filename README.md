@@ -21,12 +21,35 @@ The system requires the [Storyteller's Cinema](https://foundryvtt.com/packages/s
 ## Features
 
 - **Sheets** for players, ships, adversaries, and items (aspects, resources, ship designs and fittings)
+- **Wildsailor Builder**: a guided character-creation wizard with compendium-backed choices, live Novice/Wildsailor budgets, and character suggestions
 - **Dice pool roller** with expandable dice tooltips in chat
 - **UI tracks panel**: shared tracks for the whole table, with a configurable position
 - **Compendiums**: character aspects, ship aspects, a Quick Reference rules journal, and an Italian-only hazards compendium ("Hazards", shown as "Pericoli" with Babele) with ready-to-use hazard actors, plus an Italian-only cargo compendium ("Cargo", shown as "Carichi") and an Italian-only factions compendium ("Factions", shown as "Fazioni"), both of which can be dropped on a ship sheet to fill Cargo & Passengers and Reputation
 - **Ship ratings** that pick up modifiers from designs and fittings
 - **Naval battles**: raider ship actors damaged on their ratings or on tracks for their parts (with resistances and weaknesses), attacks with armaments and rams from the ship sheet, and damage applied by the GM from the chat card, following the rulebook's "Battaglia Navale" options
 - **Localization**: English, Ukrainian, and Italian. Italian translations of the compendiums are included and applied when the [Babele](https://foundryvtt.com/packages/babele) module is active
+
+### Sheet rolls
+
+The player, ship and hazard sheets have a local roll tray. Click an edge or
+skill/language name to select it; selecting a skill suggests the first trained
+edge, and Shift-click rolls that skill immediately with the selected or
+suggested edge without consuming the tray.
+Use the +1d6 buttons to select relevant aspects, ship items or resources.
+All selected sources and manual advantage share the two-die limit. Aspects
+with a full track cannot be used; selecting an aspect does not mark its track.
+Selecting a resource for advantage does not consume it; mark it used manually
+when a specific effect spends it. Resource loss or degradation after a disaster
+or damage, and the special narrative uses of whispers, remain manually
+adjudicated. Ship rating labels retain their existing dialog; their
++d6 button turns the sheet tray into a base track roll: one die per unmarked
+box, with no edge, skill or advantage, and a conflict or disaster marks a box
+of that track. Hazard presence buttons roll 1d6 plus the tray's cut.
+
+The tray shows the pool before cut. Cuts are declared before the roll and
+remove the highest results. A pool is at most six dice. If there is nothing to
+roll (no dice, or a cut that would remove every die) the character rolls 1d6
+and a triumph counts as a conflict.
 
 ### Journal enrichers
 
@@ -57,7 +80,7 @@ git clone https://github.com/digennarot/wildsea-foundry.git wildsea
 
 Styles are written in LESS (`styles/*.less`). Recompile them to `styles/wildsea.css` after making changes.
 
-The dice and naval rules have tests that run without Foundry (Node 22 or newer): `node --test test/`. The data model tests load the field classes of a local Foundry install (`FOUNDRY_APP` = its `resources/app` folder, found automatically in the default Windows location) and are skipped without one.
+The dice and naval rules have tests that run without Foundry (Node 22 or newer): `node --test test/`. The data model tests load the field classes of a local Foundry install (`FOUNDRY_APP` = its `resources/app` folder, found automatically in the default Windows location) and are skipped without one. The release check runs on a machine without Foundry, so its green result does not include these data model tests: run them locally before a release.
 
 ### Releasing
 

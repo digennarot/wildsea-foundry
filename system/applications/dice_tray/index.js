@@ -158,7 +158,15 @@ const makeDraggable = (tray) => {
     applyPosition(tray, defaultPosition(tray))
   })
 
-  window.addEventListener('resize', () => restorePosition(tray))
+  // a resize fires many times a second: place the tray at most once a frame
+  let frame = 0
+  window.addEventListener('resize', () => {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      restorePosition(tray)
+    })
+  })
 
   // An unmoved tray follows the chat input when the sidebar or the
   // cinematic mode moves it, once the animation settles.

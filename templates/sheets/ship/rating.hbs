@@ -3,6 +3,9 @@
     <a data-action="ratingRoll" class="ratingRoll title uppercase text-lg" data-rating="{{rating}}">
       {{localize (concat "wildsea." rating)}}
     </a>
+    {{#if @root.quickRoll}}
+    <button type="button" class="roll-bonus {{#if (eq @root.rollState.rating rating)}}roll-selected{{/if}}" data-action="pickRatingRoll" data-rating="{{rating}}" aria-pressed="{{#if (eq @root.rollState.rating rating)}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.addRating'}}">+d6</button>
+    {{/if}}
   </div>
   <div class="flex2 light-transparent">
     {{> "systems/wildsea/templates/shared/track.hbs" track id=rating type="rating" cssClass="padded"}}

@@ -753,3 +753,169 @@ a.inline-roll {
 #wildsea-focus-panel {
   display: contents;
 }
+
+.wildsea-character-generator {
+  .window-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: hidden;
+    padding: 0.75rem;
+  }
+
+  .generator-header {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .generator-title,
+  .generator-steps,
+  .generator-budgets,
+  .generator-footer,
+  .generator-footer > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .generator-title h2,
+  .generator-section-heading h3,
+  .generator-background-group h4 {
+    margin: 0;
+  }
+
+  .generator-steps,
+  .generator-budgets {
+    flex-wrap: wrap;
+  }
+
+  .generator-steps button,
+  .generator-budgets span {
+    flex: 1;
+    min-width: max-content;
+  }
+
+  .generator-steps button.active,
+  .generator-card.selected,
+  .generator-modes button.selected {
+    border-color: @mid-bg;
+    box-shadow: inset 0 0 0 1px @mid-bg;
+  }
+
+  .generator-steps button.complete span,
+  .generator-budgets .complete {
+    color: #426b38;
+  }
+
+  .generator-budgets {
+    font-size: 0.75rem;
+  }
+
+  .generator-step {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    padding: 0 0.25rem;
+  }
+
+  .generator-step section,
+  .generator-section-heading,
+  .generator-background-group {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .generator-section-heading p {
+    margin: 0;
+  }
+
+  .generator-name {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .generator-modes,
+  .generator-card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.4rem;
+  }
+
+  .generator-card,
+  .generator-modes button {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    min-height: 3.5rem;
+    text-align: left;
+  }
+
+  .generator-card span,
+  .generator-modes span {
+    font-size: 0.72rem;
+    font-weight: normal;
+    line-height: 1.3;
+  }
+
+  .generator-rank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .generator-rank {
+    display: grid;
+    grid-template-columns: 1fr 2rem 1.5rem 2rem;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 1px solid @light-bg;
+  }
+
+  .generator-rank output {
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .generator-footer {
+    padding-top: 0.5rem;
+    border-top: 1px solid @light-bg;
+  }
+
+  .generator-empty {
+    grid-column: 1 / -1;
+  }
+}
+
+.wildsea-sheet .sheet-roll-tray {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  background: #e8e8dc;
+  border: 1px solid #626256;
+}
+
+.wildsea-sheet .sheet-roll-tray button,
+.wildsea-sheet .roll-bonus {
+  width: auto;
+  min-width: 0;
+  padding: 0 0.35rem;
+  line-height: 1.5;
+}
+
+.wildsea-sheet .roll-selected {
+  background: #e3c66e;
+  color: #242319;
+  box-shadow: 0 0 5px #ad832d;
+}
+
+.wildsea-sheet .roll-linked {
+  outline: 2px solid #ad832d;
+}

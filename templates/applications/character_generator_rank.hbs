@@ -1,0 +1,6 @@
+<div class="generator-rank">
+  <span>{{label}}</span>
+  <button type="button" data-action="adjustRank" data-section="{{section}}" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'wildsea.GENERATOR.decrease'}} {{label}}" {{#unless canDecrease}}disabled{{/unless}}>-</button>
+  <output>{{value}}</output>
+  <button type="button" data-action="adjustRank" data-section="{{section}}" data-key="{{key}}" data-delta="1" aria-label="{{localize 'wildsea.GENERATOR.increase'}} {{label}}" {{#unless canIncrease}}disabled{{/unless}}>+</button>
+</div>

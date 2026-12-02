@@ -1,6 +1,6 @@
 <div class="flexrow list-track">
   <label>
-    <a data-action="roll" class="roll" data-type="{{type}}" data-value="{{id}}" {{#if @root.showAttributeTooltip}} data-tooltip="{{localize (concat "wildsea.TOOLTIPS." id)}}" {{/if}}>{{name}}</a>
+    <a data-action="{{#if (eq type 'edge')}}toggleEdge{{else}}pickSkill{{/if}}" class="roll {{#if (lookup @root.rollState.ranks (concat type "." id))}}roll-selected{{/if}}" data-type="{{type}}" data-value="{{id}}" {{#if @root.showAttributeTooltip}} data-tooltip="{{localize (concat "wildsea.TOOLTIPS." id)}}" {{/if}}>{{name}}{{#if (lookup @root.rollState.ranks (concat type "." id))}} <small>&#10003;</small>{{/if}}</a>
   </label>
   <div class="flex0">
     {{> "systems/wildsea/templates/shared/track.hbs" max=max value=value type=type}}

@@ -34,6 +34,10 @@ const enrichTrack = async (match) => {
   return container
 }
 
+// Items whose text is being expanded. A link back to one of them (A links to
+// B, B links to A) shows only the link, instead of expanding forever.
+const expanding = new Set()
+
 const enrichItem = async (match) => {
   const [_m, uuid, name] = match
   const item = await fromUuid(uuid)
@@ -45,7 +49,8 @@ const enrichItem = async (match) => {
   container.className = 'wildsea-item'
   let html = `@UUID[${escape(uuid)}]{${itemName}}`
 
-  if (item) {
+  const expand = item && !expanding.has(item.uuid)
+  if (expand) {
     const traits = []
     if (item.system.stakes) traits.push(stakesText(item.system.stakes))
     if (item.system.track && item.system.track.max > 0)
@@ -73,7 +78,12 @@ const enrichItem = async (match) => {
     }
   }
 
-  container.innerHTML = await enrich(html)
+  if (expand) expanding.add(item.uuid)
+  try {
+    container.innerHTML = await enrich(html)
+  } finally {
+    if (expand) expanding.delete(item.uuid)
+  }
   return container
 }
 

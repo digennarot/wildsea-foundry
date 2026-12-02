@@ -1,6 +1,10 @@
-<div class="padded rounded border-slim item" data-item-id="{{id}}">
+<div class="padded rounded border-slim item {{#if (lookup @root.rollState.resources id)}}roll-linked{{/if}}" data-item-id="{{id}}">
   <h3 class="itemContextMenu">
     {{name}}
+    {{#if @root.quickRoll}}
+    <button type="button" class="roll-bonus {{#if (lookup @root.rollState.resources id)}}roll-selected{{/if}}" data-action="toggleResourceRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.resources id)}}true{{else}}false{{/if}}" {{#if system.used}}disabled{{/if}} title="{{localize 'wildsea.QUICKROLL.bonus'}}">+1d6</button>
+    {{#if system.used}}<small>{{localize "wildsea.QUICKROLL.used"}}</small>{{/if}}
+    {{/if}}
     {{#if system.type}}
       <small class="text-light">{{localize (concat "wildsea." system.type)}}</small>
     {{/if}}

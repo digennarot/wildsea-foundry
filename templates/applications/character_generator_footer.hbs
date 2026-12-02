@@ -1,0 +1,11 @@
+<footer class="generator-footer">
+  <button type="button" data-action="suggestStep"><i class="fa-solid fa-lightbulb"></i> {{localize "wildsea.GENERATOR.suggestStep"}}</button>
+  <div>
+    <button type="button" data-action="previousStep" {{#if isFirst}}disabled{{/if}}>{{localize "wildsea.GENERATOR.back"}}</button>
+    {{#if isLast}}
+      <button type="button" data-action="createCharacter" class="create-character" {{#unless canCreate}}disabled{{/unless}}>{{localize "wildsea.GENERATOR.create"}}</button>
+    {{else}}
+      <button type="button" data-action="nextStep">{{localize "wildsea.GENERATOR.next"}}</button>
+    {{/if}}
+  </div>
+</footer>

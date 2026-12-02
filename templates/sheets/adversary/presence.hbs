@@ -5,6 +5,7 @@
   <div>
     <h3 class="corners mid">
       {{localize "wildsea.sight"}}
+      {{#if @root.quickRoll}}<button type="button" class="roll-bonus" data-action="quickPresence" data-sense="sight" title="{{localize 'wildsea.QUICKROLL.presence'}}">1d6</button>{{/if}}
       <a data-action="addItem" class="addItem" data-item-type="sight">
         <i class="fas fa-plus"></i>
       </a>
@@ -16,6 +17,7 @@
   <div>
     <h3 class="corners mid">
       {{localize "wildsea.sound"}}
+      {{#if @root.quickRoll}}<button type="button" class="roll-bonus" data-action="quickPresence" data-sense="sound" title="{{localize 'wildsea.QUICKROLL.presence'}}">1d6</button>{{/if}}
       <a data-action="addItem" class="addItem" data-item-type="sound">
         <i class="fas fa-plus"></i>
       </a>
@@ -27,6 +29,7 @@
   <div>
     <h3 class="corners mid">
       {{localize "wildsea.smell"}}
+      {{#if @root.quickRoll}}<button type="button" class="roll-bonus" data-action="quickPresence" data-sense="smell" title="{{localize 'wildsea.QUICKROLL.presence'}}">1d6</button>{{/if}}
       <a data-action="addItem" class="addItem" data-item-type="smell">
         <i class="fas fa-plus"></i>
       </a>
@@ -38,6 +41,7 @@
   <div>
     <h3 class="corners mid">
       {{localize "wildsea.taste"}}
+      {{#if @root.quickRoll}}<button type="button" class="roll-bonus" data-action="quickPresence" data-sense="taste" title="{{localize 'wildsea.QUICKROLL.presence'}}">1d6</button>{{/if}}
       <a data-action="addItem" class="addItem" data-item-type="taste">
         <i class="fas fa-plus"></i>
       </a>
@@ -49,6 +53,7 @@
   <div>
     <h3 class="corners mid">
       {{localize "wildsea.touch"}}
+      {{#if @root.quickRoll}}<button type="button" class="roll-bonus" data-action="quickPresence" data-sense="touch" title="{{localize 'wildsea.QUICKROLL.presence'}}">1d6</button>{{/if}}
       <a data-action="addItem" class="addItem" data-item-type="touch">
         <i class="fas fa-plus"></i>
       </a>

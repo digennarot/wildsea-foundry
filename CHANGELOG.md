@@ -1,5 +1,27 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.26
+
+- Fix: a linked item (`@DisplayItem`) that links back to itself, directly or through another item, no longer freezes the page
+- Fix: a double-click on Create in the character generator no longer makes two characters
+- Fix: applying a naval attack card twice quickly no longer opens two dialogs
+- Security: only the player who owns the attacker can make the GM apply an attack card; a card posted with other flags is refused
+- Fix: a refused aspect or resource pick on the sheet no longer clears the base track roll
+- Fix: the track panel saves its changes one after another, so two quick clicks cannot overwrite each other
+- Fix: marking a track that another GM just deleted no longer errors
+- Fix: the dice tray moves at most once per frame while the window is resized
+- The roll card is built in one place (`postRollCard`), also exposed to the ship combat module as `game.wildsea.dice.postRollCard`
+- Tests: the starting rank limits run without Foundry; the data model tests still need a local Foundry install (see the README)
+
+- Rules audit against the rulebook (ch.2 "Le Regole", ch.6 "Elementi del Personaggio", ch.7 "Creazione del Personaggio"):
+  - Fix: a pool with nothing to roll (no dice, or every die cut) rolls 1d6 and only a triumph counts as a conflict; a conflict no longer drops to a disaster
+  - Fix: a pool is at most six dice (one edge, up to three ranks, up to two advantage), whichever roll builds it, including the Wildsea Ship Combat module
+  - Fix: a ship base track roll is one die per unmarked box, with no edge, skill or advantage, and marks a box of the track on a conflict or a disaster
+  - Fix: a Novice cannot start a language above rank 2 (the free Low Sour stays at 3), in the character generator, its suggestions and its validation
+  - A player sheet warns when adding or dropping an aspect beyond seven; only the GM can go over the limit
+  - New: on a player sheet, a mire button in the roll tray adds a cut equal to that mire's marked boxes, for actions against it (the table decides when it applies); a disaster with resources in the pool reminds that they may be damaged or lost
+  - Fix: the character generator's suggestions (tags by post, bloodline and origin, and names by bloodline) now also match the English compendium names (Hacker, Slinger, Dredger, Ironbound, Mothryn…), not only the Italian ones
+
 ## v0.2.25
 
 - Security: the labels of `@Track[...]{...}` and the names of `@DisplayItem[...]{...}` are shown as text, so HTML written in them can no longer run in another player's (or the GM's) browser
