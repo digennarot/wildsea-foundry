@@ -36,7 +36,7 @@
           <h4>{{label}}</h4>
           <div class="generator-card-list">
             {{#each options}}
-              <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
+              <div class="generator-option" data-generator-tooltip-title="{{name}}" data-generator-tooltip-text="{{tooltip}}">
                 <button type="button" data-action="selectBackground" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}">
                   <strong>{{name}}</strong>
                   {{#if summary}}<span>{{summary}}</span>{{/if}}
@@ -88,7 +88,7 @@
       </div>
       <div class="generator-card-list">
         {{#each aspects}}
-          <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-meta="{{trackSummary}}" data-tooltip-text="{{tooltip}}">
+          <div class="generator-option" data-generator-tooltip-title="{{name}}" data-generator-tooltip-meta="{{trackSummary}}" data-generator-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="aspects" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}} <small>{{trackSummary}}</small></strong>
               {{#if description}}<span>{{description}}</span>{{/if}}
@@ -113,7 +113,7 @@
       </div>
       <div class="generator-card-list">
         {{#each resources}}
-          <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-meta="{{typeLabel}}{{#if tags}} · {{tags}}{{/if}}" data-tooltip-text="{{tooltip}}">
+          <div class="generator-option" data-generator-tooltip-title="{{name}}" data-generator-tooltip-meta="{{typeLabel}}{{#if tags}} · {{tags}}{{/if}}" data-generator-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="resources" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong><span>{{typeLabel}}{{#if tags}} · {{tags}}{{/if}}</span>
               {{#if description}}<span>{{description}}</span>{{/if}}
@@ -136,10 +136,10 @@
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="search" data-generator-filter value="{{filter}}" placeholder="{{localize 'wildsea.GENERATOR.search'}}" autocomplete="off" />
       </div>
-      <h4>{{localize "wildsea.drives"}} <small>{{drives.length}}/3</small></h4>
+      <h4>{{localize "wildsea.drives"}} <small>{{selectedDrives}}/3</small></h4>
       <div class="generator-card-list">
         {{#each drives}}
-          <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
+          <div class="generator-option" data-generator-tooltip-title="{{name}}" data-generator-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="drives" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong>
               {{#if description}}<span>{{description}}</span>{{/if}}
@@ -147,10 +147,10 @@
           </div>
         {{/each}}
       </div>
-      <h4>{{localize "wildsea.mires"}} <small>{{mires.length}}/3</small></h4>
+      <h4>{{localize "wildsea.mires"}} <small>{{selectedMires}}/3</small></h4>
       <div class="generator-card-list">
         {{#each mires}}
-          <div class="generator-option" data-tooltip-title="{{name}}" data-tooltip-text="{{tooltip}}">
+          <div class="generator-option" data-generator-tooltip-title="{{name}}" data-generator-tooltip-text="{{tooltip}}">
             <button type="button" data-action="toggleSelection" data-kind="mires" data-uuid="{{uuid}}" class="generator-card {{#if selected}}selected{{/if}}" aria-pressed="{{selected}}" {{#if disabled}}disabled{{/if}}>
               <strong>{{name}}</strong>
               {{#if description}}<span>{{description}}</span>{{/if}}

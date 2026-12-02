@@ -21,7 +21,7 @@ The system requires the [Storyteller's Cinema](https://foundryvtt.com/packages/s
 ## Features
 
 - **Sheets** for players, ships, adversaries, and items (aspects, resources, ship designs and fittings)
-- **Wildsailor Builder**: a guided character-creation wizard with compendium-backed choices, live Novice/Wildsailor budgets, and character suggestions
+- **Wildsailor Builder**: a guided character-creation wizard with compendium-backed choices, live Novice/Wildsailor budgets, and character suggestions. When a background provides too few resources, drives, or mires, additional choices are offered from the corresponding compendium.
 - **Dice pool roller** with expandable dice tooltips in chat
 - **UI tracks panel**: shared tracks for the whole table, with a configurable position
 - **Compendiums**: character aspects, ship aspects, a Quick Reference rules journal, and an Italian-only hazards compendium ("Hazards", shown as "Pericoli" with Babele) with ready-to-use hazard actors, plus an Italian-only cargo compendium ("Cargo", shown as "Carichi") and an Italian-only factions compendium ("Factions", shown as "Fazioni"), both of which can be dropped on a ship sheet to fill Cargo & Passengers and Reputation

@@ -26,6 +26,8 @@ const preview = (text, maxLength = 220) =>
 // A background's details open with a description, then list linked items under headings
 const introOf = (html = '') => html.split(/<h[1-6][\s>]/i)[0]
 
+const boilerplate = /^[^.]*\.\s*(?:Trascinala|Drag onto)[^.]*\.\s*/i
+
 const sectionsFor = (html = '') => {
   const sections = []
   const headingPattern = /<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi
@@ -81,6 +83,10 @@ export class CharacterCreationRegistry {
       pack('drives'),
     ])
 
+    const linkedById = new Map(
+      [...aspects, ...resources, ...drives].map((item) => [item.id, item]),
+    )
+
     this.backgrounds = backgrounds
       .filter(
         (item) =>
@@ -89,15 +95,29 @@ export class CharacterCreationRegistry {
             String(item.system.type).toLowerCase(),
           ),
       )
-      .map((item) => ({
-        uuid: item.uuid,
-        id: item.id,
-        name: item.name,
-        kind: String(item.system.type).toLowerCase(),
-        description: plainText(introOf(item.system.details)),
-        summary: preview(plainText(introOf(item.system.details))),
-        tooltip: plainText(introOf(item.system.details)),
-      }))
+      .map((item) => {
+        const intro = plainText(introOf(item.system.details)).replace(boilerplate, '')
+        const linked = sectionsFor(item.system.details)
+          .filter((section) => section.ids.length)
+          .map((section) => {
+            const names = section.ids
+              .map((id) => linkedById.get(id)?.name)
+              .filter(Boolean)
+            return names.length ? `${section.title}: ${names.join(', ')}.` : ''
+          })
+          .filter(Boolean)
+          .join(' ')
+        const text = [intro, linked].filter(Boolean).join(' ')
+        return {
+          uuid: item.uuid,
+          id: item.id,
+          name: item.name,
+          kind: String(item.system.type).toLowerCase(),
+          description: text,
+          summary: preview(text),
+          tooltip: text,
+        }
+      })
       .sort((a, b) => a.name.localeCompare(b.name))
 
     this.aspects = new Map(aspects.map((item) => [item.id, item]))
@@ -125,17 +145,23 @@ export class CharacterCreationRegistry {
       .filter(Boolean)
   }
 
-  linkedOptions(draft, sectionNames, collection) {
+  linkedOptions(draft, sectionNames, collection, minimum = 0, predicate = () => true) {
     const ids = new Set()
-    for (const background of this.selectedBackgrounds(draft)) {
+    const backgrounds = this.selectedBackgrounds(draft)
+    for (const background of backgrounds) {
       for (const section of this.backgroundLinks.get(background.id) ?? []) {
         if (sectionNames.some((name) => section.title.toLowerCase().includes(name)))
           for (const id of section.ids) ids.add(id)
       }
     }
-    return [...ids]
+    const linked = [...ids]
       .map((id) => collection.get(id))
-      .filter(Boolean)
+      .filter((item) => item && predicate(item))
+    const extra =
+      backgrounds.length === 3 && linked.length < minimum
+        ? [...collection.values()].filter((item) => !ids.has(item.id) && predicate(item))
+        : []
+    return [...linked, ...extra]
       .map((item) => ({
         uuid: item.uuid,
         id: item.id,
@@ -159,6 +185,7 @@ export class CharacterCreationRegistry {
         'traits',
         'attrezzatura',
         'equipment',
+        'gear',
         'famigli',
         'familiar',
         'companion',
@@ -168,32 +195,23 @@ export class CharacterCreationRegistry {
   }
 
   resourceOptions(draft) {
-    return this.linkedOptions(draft, ['risorse', 'resources'], this.resources)
+    return this.linkedOptions(
+      draft,
+      ['risorse', 'resources'],
+      this.resources,
+      draft.budget.resources,
+    )
   }
 
   driveOptions(draft, kind) {
-    const selected = this.selectedBackgrounds(draft)
-    const ids = new Set()
     const match = kind === 'drive' ? ['motivazioni', 'drives'] : ['fardelli', 'mires']
-    for (const background of selected) {
-      for (const section of this.backgroundLinks.get(background.id) ?? []) {
-        if (match.some((name) => section.title.toLowerCase().includes(name)))
-          for (const id of section.ids) ids.add(id)
-      }
-    }
-    return [...ids]
-      .map((id) => this.drives.get(id))
-      .filter((item) => item && String(item.system.type).toLowerCase() === kind)
-      .map((item) => ({
-        uuid: item.uuid,
-        id: item.id,
-        name: item.name,
-        type: kind,
-        description: preview(plainText(item.system.details)),
-        tooltip: plainText(item.system.details),
-        synergyTags: this.tagsFor(item),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name))
+    return this.linkedOptions(
+      draft,
+      match,
+      this.drives,
+      3,
+      (item) => String(item.system.type).toLowerCase() === kind,
+    )
   }
 
   tagsFor(item) {

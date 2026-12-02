@@ -221,6 +221,8 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
         this.draft.mires,
         3,
       ),
+      selectedDrives: this.draft.drives.length,
+      selectedMires: this.draft.mires.length,
       budgets: Object.entries(budgets).map(([key, value]) => ({
         key,
         label: t(`${key}Budget`),
@@ -287,7 +289,7 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
       let visible = 0
       for (const option of options) {
         const haystack = normalize(
-          `${option.dataset.tooltipTitle ?? ''} ${option.dataset.tooltipMeta ?? ''} ${option.dataset.tooltipText ?? ''}`,
+          `${option.dataset.generatorTooltipTitle ?? ''} ${option.dataset.generatorTooltipMeta ?? ''} ${option.dataset.generatorTooltipText ?? ''}`,
         )
         option.hidden = Boolean(query) && !haystack.includes(query)
         if (!option.hidden) visible++
@@ -305,7 +307,7 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
   }
 
   showOptionTooltip(option) {
-    const text = option.dataset.tooltipText
+    const text = option.dataset.generatorTooltipText
     if (!text) return this.hideOptionTooltip()
     this.hideOptionTooltip()
 
@@ -313,14 +315,14 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
     tooltip.className = 'wildsea-generator-tooltip'
     tooltip.setAttribute('role', 'tooltip')
     const title = document.createElement('h4')
-    title.textContent = option.dataset.tooltipTitle ?? ''
+    title.textContent = option.dataset.generatorTooltipTitle ?? ''
     const body = document.createElement('p')
     body.textContent = text
     tooltip.append(title, body)
-    if (option.dataset.tooltipMeta) {
+    if (option.dataset.generatorTooltipMeta) {
       const meta = document.createElement('div')
       meta.className = 'meta'
-      meta.textContent = option.dataset.tooltipMeta
+      meta.textContent = option.dataset.generatorTooltipMeta
       tooltip.append(meta)
     }
     document.body.append(tooltip)
@@ -334,7 +336,7 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
       Math.max(margin, anchor.left),
       window.innerWidth - box.width - margin,
     )
-    tooltip.style.top = `${Math.max(margin, top)}px`
+    tooltip.style.top = `${Math.max(margin, Math.min(top, window.innerHeight - box.height - margin))}px`
     tooltip.style.left = `${left}px`
     this.tooltip = tooltip
     this.tooltipTarget = option

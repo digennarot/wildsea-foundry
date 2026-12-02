@@ -1,5 +1,11 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.29
+
+- Fix: the character generator offers additional compendium resources, drives, and mires when the selected backgrounds provide too few to finish creation
+- Fix: narrative counters show the selections made, and English equipment options include gear
+- Background cards and tooltips show their linked choices instead of repeated instructions; duplicate Foundry tooltips are suppressed
+
 ## v0.2.28
 
 - Character generator: descriptions are now shown directly on background, aspect, resource, drive and mire cards
