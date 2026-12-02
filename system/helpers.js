@@ -56,6 +56,14 @@ export const markTrack = ({ value = 0, burn = 0, max = 0 }, change, isBurn) => {
   return { value: value <= burn ? newBurn : Math.max(value, newBurn), burn: newBurn }
 }
 
+// Hazard and raider aspects ship without a track (damage tracks are optional
+// for the Firefly); they are played, shown and rolled as 3-box tracks.
+export const DEFAULT_ASPECT_TRACK_MAX = 3
+export const withDefaultTrackMax = (track) =>
+  track?.max > 0
+    ? track
+    : { value: 0, burn: 0, ...track, max: DEFAULT_ASPECT_TRACK_MAX }
+
 export const clickModifiers = (event) => event.shiftKey || event.ctrlKey
 
 export const renderTemplate = (path, data) =>

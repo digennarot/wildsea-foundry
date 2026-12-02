@@ -1,4 +1,5 @@
 import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
+import { DEFAULT_ASPECT_TRACK_MAX, withDefaultTrackMax } from '../helpers.js'
 
 const SENSES = ['sight', 'sound', 'smell', 'taste', 'touch']
 
@@ -13,10 +14,7 @@ export const hazardContext = (actor, context) => {
       name: aspect.name,
       system: {
         ...aspect.system,
-        track:
-          aspect.system.track?.max > 0
-            ? aspect.system.track
-            : { ...aspect.system.track, value: 0, burn: 0, max: 3 },
+        track: withDefaultTrackMax(aspect.system.track),
       },
     }))
   context.drives = attributes.filter((a) => a.system.type === 'drive')
@@ -35,7 +33,7 @@ export async function addHazardItem({ itemType }) {
         details: game.i18n.localize('wildsea.newAttributeDetails'),
         type: itemType,
         ...(itemType === 'aspect'
-          ? { track: { value: 0, burn: 0, max: 3 } }
+          ? { track: { value: 0, burn: 0, max: DEFAULT_ASPECT_TRACK_MAX } }
           : {}),
       },
     })

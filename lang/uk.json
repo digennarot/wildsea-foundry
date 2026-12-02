@@ -14,6 +14,8 @@
       "identityHint": "Оберіть походження, рід і роль. Варіанти завантажуються з компендіумів Wildsea.",
       "appearanceLabel": "Зовнішність",
       "suggestName": "Запропонувати ім’я",
+      "search": "Пошук…",
+      "noMatches": "Нічого не знайдено.",
       "suggestAppearance": "Запропонувати зовнішність",
       "appearanceSuggestion": "Зовнішність {bloodline}, сформована життям серед {origin} і роллю {post}.",
       "appearanceAspect": "Її вигляд позначений рисою {aspect}.",

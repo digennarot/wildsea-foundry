@@ -3,6 +3,14 @@ import { CREATION_CATALOG, normalizeTag, startingRankMax } from './creation-cata
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
 
+// A spread copy would drop the model's getters (budget, edgeSpent...), so derive from the draft instead
+const withChanges = (draft, changes) => {
+  const derived = Object.create(draft)
+  for (const [key, value] of Object.entries(changes))
+    Object.defineProperty(derived, key, { value, enumerable: true, writable: true })
+  return derived
+}
+
 const score = (candidate, tags) =>
   (candidate.synergyTags ?? []).filter((tag) => tags.has(tag)).length
 
@@ -144,11 +152,11 @@ export class SuggestionEngine {
       origin: chooseBackground('origin'),
       post: chooseBackground('post'),
     }
-    const suggestedDraft = { ...draft, ...backgrounds }
+    const suggestedDraft = withChanges(draft, backgrounds)
     const ranks = this.suggestRanks(suggestedDraft)
-    const withRanks = { ...suggestedDraft, ...ranks }
+    const withRanks = withChanges(suggestedDraft, ranks)
     const aspects = this.suggestAspects(withRanks, registry)
-    const withAspects = { ...withRanks, aspects }
+    const withAspects = withChanges(withRanks, { aspects })
     const narrative = this.suggestNarrative(withAspects, registry)
     return {
       ...backgrounds,

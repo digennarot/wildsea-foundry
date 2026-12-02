@@ -15,6 +15,8 @@
       "identityHint": "Scegli una stirpe, un’origine e un ruolo. Le opzioni provengono dai Compendium di Wildsea.",
       "appearanceLabel": "Aspetto",
       "suggestName": "Suggerisci nome",
+      "search": "Cerca…",
+      "noMatches": "Nessun risultato.",
       "suggestAppearance": "Suggerisci aspetto",
       "appearanceSuggestion": "Aspetto di {bloodline}, plasmato dalla vita tra {origin} e dal ruolo di {post}.",
       "appearanceAspect": "Il suo aspetto è segnato da {aspect}.",

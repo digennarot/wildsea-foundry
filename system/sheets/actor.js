@@ -6,6 +6,7 @@ import {
   markTrack,
   moveNextTo,
   renderTemplate,
+  withDefaultTrackMax,
 } from '../helpers.js'
 import { renderDialog } from '../dialog.js'
 import { postRollCard } from '../dice.js'
@@ -356,15 +357,15 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
 
     const item = this.actor.items.get(itemId)
     if (item?.system.track) {
-      const track =
+      const adversaryAspect =
         item.type === 'attribute' &&
         item.system.type === 'aspect' &&
-        ['hazard', 'raider'].includes(this.actor.type) &&
-        item.system.track.max === 0
-          ? { ...item.system.track, max: 3 }
-          : item.system.track
+        ['hazard', 'raider'].includes(this.actor.type)
+      const track = adversaryAspect
+        ? withDefaultTrackMax(item.system.track)
+        : item.system.track
       return item.update({
-        'system.track': markTrack(track, change, burn),
+        'system.track': { ...track, ...markTrack(track, change, burn) },
       })
     }
   }

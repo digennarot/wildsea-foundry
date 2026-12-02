@@ -125,6 +125,10 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
   async _prepareContext(options) {
     await this.registry.load()
     const context = await super._prepareContext(options)
+    if (this.filterStep !== this.step) {
+      this.filter = ''
+      this.filterStep = this.step
+    }
     const backgroundGroups = ['bloodline', 'origin', 'post'].map((kind) => ({
       kind,
       label: game.i18n.localize(`wildsea.${kind}`),
@@ -180,6 +184,7 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
       isLast: this.step === steps.length - 1,
       name: this.draft.name,
       appearance: this.draft.appearance,
+      filter: this.filter,
       mode: this.draft.mode,
       modes: Object.entries(CREATION_CATALOG.modes).map(([key, budget]) => ({
         key,
@@ -233,13 +238,112 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
 
   async _onRender(context, options) {
     await super._onRender(context, options)
+    this.hideOptionTooltip()
+    this.applyFilter()
     if (this.element.dataset.wildseaNameHandler) return
     this.element.dataset.wildseaNameHandler = 'true'
+    this.element.addEventListener('mouseover', (event) => {
+      const option = event.target.closest?.('.generator-option')
+      if (option && option !== this.tooltipTarget) this.showOptionTooltip(option)
+    })
+    this.element.addEventListener('mouseout', (event) => {
+      const option = event.target.closest?.('.generator-option')
+      if (option && !option.contains(event.relatedTarget)) this.hideOptionTooltip()
+    })
+    this.element.addEventListener('focusin', (event) => {
+      const option = event.target.closest?.('.generator-option')
+      if (option) this.showOptionTooltip(option)
+    })
+    this.element.addEventListener('focusout', () => this.hideOptionTooltip())
+    this.element.addEventListener('input', (event) => {
+      if (!event.target.matches?.('[data-generator-filter]')) return
+      this.filter = event.target.value
+      this.hideOptionTooltip()
+      this.applyFilter()
+    })
     this.element.addEventListener('change', (event) => {
       if (!['name', 'appearance'].includes(event.target.name)) return
       this.draft.updateSource({ [event.target.name]: event.target.value })
       this.render({ force: true })
     })
+  }
+
+  async _onClose(options) {
+    this.hideOptionTooltip()
+    return super._onClose(options)
+  }
+
+  applyFilter() {
+    const normalize = (value = '') =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+    const query = normalize(this.filter ?? '').trim()
+
+    for (const list of this.element.querySelectorAll('.generator-card-list')) {
+      const options = [...list.querySelectorAll('.generator-option')]
+      if (!options.length) continue
+      let visible = 0
+      for (const option of options) {
+        const haystack = normalize(
+          `${option.dataset.tooltipTitle ?? ''} ${option.dataset.tooltipMeta ?? ''} ${option.dataset.tooltipText ?? ''}`,
+        )
+        option.hidden = Boolean(query) && !haystack.includes(query)
+        if (!option.hidden) visible++
+      }
+      list.querySelector('.generator-no-match')?.remove()
+      if (!visible) {
+        const empty = document.createElement('p')
+        empty.className = 'generator-empty generator-no-match'
+        empty.textContent = game.i18n.localize('wildsea.GENERATOR.noMatches')
+        list.append(empty)
+      }
+      const group = list.closest('.generator-background-group')
+      if (group) group.hidden = Boolean(query) && !visible
+    }
+  }
+
+  showOptionTooltip(option) {
+    const text = option.dataset.tooltipText
+    if (!text) return this.hideOptionTooltip()
+    this.hideOptionTooltip()
+
+    const tooltip = document.createElement('div')
+    tooltip.className = 'wildsea-generator-tooltip'
+    tooltip.setAttribute('role', 'tooltip')
+    const title = document.createElement('h4')
+    title.textContent = option.dataset.tooltipTitle ?? ''
+    const body = document.createElement('p')
+    body.textContent = text
+    tooltip.append(title, body)
+    if (option.dataset.tooltipMeta) {
+      const meta = document.createElement('div')
+      meta.className = 'meta'
+      meta.textContent = option.dataset.tooltipMeta
+      tooltip.append(meta)
+    }
+    document.body.append(tooltip)
+
+    const margin = 8
+    const anchor = option.getBoundingClientRect()
+    const box = tooltip.getBoundingClientRect()
+    const above = anchor.top - box.height - margin >= margin
+    const top = above ? anchor.top - box.height - margin : anchor.bottom + margin
+    const left = Math.min(
+      Math.max(margin, anchor.left),
+      window.innerWidth - box.width - margin,
+    )
+    tooltip.style.top = `${Math.max(margin, top)}px`
+    tooltip.style.left = `${left}px`
+    this.tooltip = tooltip
+    this.tooltipTarget = option
+  }
+
+  hideOptionTooltip() {
+    this.tooltip?.remove()
+    this.tooltip = null
+    this.tooltipTarget = null
   }
 
   isStepComplete(step) {

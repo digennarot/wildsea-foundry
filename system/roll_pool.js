@@ -1,4 +1,5 @@
 import { MAX_POOL, MAX_POOL_PARTS, rollPool } from './dice.js'
+import { withDefaultTrackMax } from './helpers.js'
 
 const MAX_ADVANTAGE = MAX_POOL_PARTS.advantage
 const bonusTypes = new Set(['aspect', 'design', 'fitting', 'undercrew', 'attribute'])
@@ -135,7 +136,10 @@ export class RollPoolValidator {
       if (!item || !bonusTypes.has(item.type) ||
           (item.type === 'attribute' && item.system.type !== 'aspect'))
         throw new Error('unavailable')
-      const track = item.system.track
+      const track =
+        item.type === 'attribute' && ['hazard', 'raider'].includes(actor.type)
+          ? withDefaultTrackMax(item.system.track)
+          : item.system.track
       if (['aspect', 'undercrew'].includes(item.type) &&
           (!track || track.max <= 0 || track.value >= track.max))
         throw new Error('unavailable')

@@ -112,6 +112,21 @@ test('roll pool validation rejects unavailable selections without consuming reso
   assert.throws(() => RollPoolValidator.validate(a, pool), /notOwner/)
 })
 
+test('a hazard aspect without a stored track is full after three marks', () => {
+  const a = actor()
+  a.type = 'hazard'
+  a.items.set('h', {
+    name: 'Spines',
+    type: 'attribute',
+    system: { type: 'aspect', track: { value: 2, burn: 0, max: 0 } },
+  })
+  const pool = new RollPoolComponent()
+  pool.toggle('aspects', 'h')
+  assert.equal(RollPoolValidator.validate(a, pool), undefined)
+  a.items.get('h').system.track.value = 3
+  assert.throws(() => RollPoolValidator.validate(a, pool), /unavailable/)
+})
+
 test('sheet engine uses the existing native roll and cut resolution', async () => {
   const previousRoll = globalThis.Roll
   const previousGame = globalThis.game

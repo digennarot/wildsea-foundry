@@ -71,6 +71,37 @@ test('name suggestions use syllables associated with the selected bloodline', ()
   )
 })
 
+test('a full suggestion works on a draft whose budget is a getter, as in the real model', () => {
+  class Draft {
+    mode = 'novice'
+    post = ''
+    edges = draft().edges
+    skills = draft().skills
+    languages = draft().languages
+    get budget() {
+      return CREATION_CATALOG.modes[this.mode]
+    }
+  }
+  const saved = globalThis.game
+  globalThis.game = { i18n: { format: (key) => key } }
+  const option = (id) => ({ uuid: `Compendium.wildsea.x.Item.${id}`, name: id, synergyTags: [] })
+  const many = (prefix) => Array.from({ length: 10 }, (_, i) => option(`${prefix}${i}`))
+  const registry = {
+    backgrounds: ['bloodline', 'origin', 'post'].map((kind) => ({ kind, name: kind })),
+    aspects: new Map(),
+    aspectOptions: () => many('a'),
+    resourceOptions: () => many('r'),
+    driveOptions: (_draft, kind) => many(kind),
+  }
+  try {
+    const result = SuggestionEngine.randomizeAll(new Draft(), registry)
+    assert.equal(result.aspects.length, CREATION_CATALOG.modes.novice.aspects)
+    assert.equal(result.resources.length, CREATION_CATALOG.modes.novice.resources)
+  } finally {
+    globalThis.game = saved
+  }
+})
+
 // The starting limits the draft model uses. These run without Foundry, so
 // the release check covers them (the draft model tests need Foundry).
 test('starting limits: edges stay at 1, Low Sour at 3, skills at the mode limit', () => {

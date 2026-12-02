@@ -19,7 +19,7 @@
       "discord": "Mutex"
     }
   ],
-  "version": "0.2.26",
+  "version": "0.2.27",
   "url": "https://github.com/digennarot/wildsea-foundry",
   "manifest": "https://github.com/digennarot/wildsea-foundry/releases/latest/download/system.json",
   "download": "https://github.com/digennarot/wildsea-foundry/releases/download/v0.2.24/wildsea-foundry-v0.2.24.zip",

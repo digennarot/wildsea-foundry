@@ -1,5 +1,13 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.27
+
+- Character generator: a search field filters the options of each step (accents ignored), and hovering or focusing an option shows its description in a tooltip
+- Fix: hazard and raider aspects without a stored track are played, shown and rolled as three-box tracks, so they can be used in the roll pool
+- Fix: the character generator's suggestions keep the draft's computed values (budget, edge spent) instead of losing them
+- Styles for the character generator and the roll tray; new strings in English, Italian and Ukrainian
+- Tests: pool and suggestion cases for the changes above
+
 ## v0.2.26
 
 - Fix: a linked item (`@DisplayItem`) that links back to itself, directly or through another item, no longer freezes the page

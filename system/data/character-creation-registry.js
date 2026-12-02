@@ -10,6 +10,8 @@ const linkPattern =
 
 const plainText = (html = '') =>
   html
+    .replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, '$1')
+    .replace(/@UUID\[[^\]]*\]/g, '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -20,6 +22,9 @@ const plainText = (html = '') =>
 
 const preview = (text, maxLength = 220) =>
   text.length > maxLength ? `${text.slice(0, maxLength).trimEnd()}…` : text
+
+// A background's details open with a description, then list linked items under headings
+const introOf = (html = '') => html.split(/<h[1-6][\s>]/i)[0]
 
 const sectionsFor = (html = '') => {
   const sections = []
@@ -89,9 +94,9 @@ export class CharacterCreationRegistry {
         id: item.id,
         name: item.name,
         kind: String(item.system.type).toLowerCase(),
-        description: plainText(item.system.details),
-        summary: preview(plainText(item.system.details)),
-        tooltip: plainText(item.system.details),
+        description: plainText(introOf(item.system.details)),
+        summary: preview(plainText(introOf(item.system.details))),
+        tooltip: plainText(introOf(item.system.details)),
       }))
       .sort((a, b) => a.name.localeCompare(b.name))
 
