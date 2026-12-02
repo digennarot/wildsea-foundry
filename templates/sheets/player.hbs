@@ -1,34 +1,50 @@
-<div class="wildsea">
+<div class="wildsea player-sheet">
   {{> "systems/wildsea/templates/shared/roll_tray.hbs"}}
-  <div class="flexrow spaced">
-    <div class="flexcol spaced">
-      <div class="flex flex0 flexrow spaced">
-        <div class="flex0 img"><img data-action="editImage" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" /></div>
-        <div>
-          <input id="name" class="corners" type="text" name="name" value="{{actor.name}}" placeholder="{{localize "wildsea.name"}}" />
-        </div>
+  <div class="flexcol spaced">
+    <div id="header" class="flexrow spaced">
+      <div class="flex0 img"><img data-action="editImage" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" /></div>
+      <div>
+        <input id="name" class="corners" type="text" name="name" value="{{actor.name}}" placeholder="{{localize "wildsea.name"}}" />
       </div>
-      {{> "systems/wildsea/templates/sheets/player/background.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/milestones.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/drives.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/mires.hbs" type="mires"}}
-    </div>
-    <div class="flexcol spaced">
-      {{> "systems/wildsea/templates/sheets/player/edges.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/skills.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/languages.hbs"}}
-      {{> "systems/wildsea/templates/sheets/player/resources.hbs"}}
-    </div>
-    <div class="flexcol spaced">
-      {{> "systems/wildsea/templates/shared/aspects.hbs"
-        aspects=aspects
-        title=(localize "wildsea.aspects")
-        type="aspect"}}
-      {{> "systems/wildsea/templates/shared/aspects.hbs"
-        aspects=temporaryTracks
-        title=(localize "wildsea.temporaryTracks")
-        type="temporaryTrack"}}
     </div>
 
+    <section class="navigation">
+      <nav class="sheet-tabs player-tabs tabs flexrow spaced" data-group="primary">
+        <button type="button" data-action="tab" data-group="primary" data-tab="background" class="{{tabs.background}}" aria-pressed="{{#if tabs.background}}true{{else}}false{{/if}}">{{localize "wildsea.background"}}</button>
+        <button type="button" data-action="tab" data-group="primary" data-tab="skills" class="{{tabs.skills}}" aria-pressed="{{#if tabs.skills}}true{{else}}false{{/if}}">{{localize "wildsea.skills"}}</button>
+        <button type="button" data-action="tab" data-group="primary" data-tab="aspects" class="{{tabs.aspects}}" aria-pressed="{{#if tabs.aspects}}true{{else}}false{{/if}}">{{localize "wildsea.aspects"}}</button>
+        <button type="button" data-action="tab" data-group="primary" data-tab="resources" class="{{tabs.resources}}" aria-pressed="{{#if tabs.resources}}true{{else}}false{{/if}}">{{localize "wildsea.resources"}}</button>
+        <button type="button" data-action="tab" data-group="primary" data-tab="drives" class="{{tabs.drives}}" aria-pressed="{{#if tabs.drives}}true{{else}}false{{/if}}">{{localize "wildsea.drives"}}</button>
+      </nav>
+    </section>
+
+    <section class="sheet-body">
+      <div class="tab-background tab flexcol spaced {{tabs.background}}" data-group="primary" data-tab="background">
+        {{> "systems/wildsea/templates/sheets/player/background.hbs"}}
+        {{> "systems/wildsea/templates/sheets/player/milestones.hbs"}}
+      </div>
+      <div class="tab-skills tab flexcol spaced {{tabs.skills}}" data-group="primary" data-tab="skills">
+        {{> "systems/wildsea/templates/sheets/player/edges.hbs"}}
+        {{> "systems/wildsea/templates/sheets/player/skills.hbs"}}
+        {{> "systems/wildsea/templates/sheets/player/languages.hbs"}}
+      </div>
+      <div class="tab-aspects tab flexcol spaced {{tabs.aspects}}" data-group="primary" data-tab="aspects">
+        {{> "systems/wildsea/templates/shared/aspects.hbs"
+          aspects=aspects
+          title=(localize "wildsea.aspects")
+          type="aspect"}}
+        {{> "systems/wildsea/templates/shared/aspects.hbs"
+          aspects=temporaryTracks
+          title=(localize "wildsea.temporaryTracks")
+          type="temporaryTrack"}}
+      </div>
+      <div class="tab-resources tab flexcol spaced {{tabs.resources}}" data-group="primary" data-tab="resources">
+        {{> "systems/wildsea/templates/sheets/player/resources.hbs"}}
+      </div>
+      <div class="tab-drives tab flexcol spaced {{tabs.drives}}" data-group="primary" data-tab="drives">
+        {{> "systems/wildsea/templates/sheets/player/drives.hbs"}}
+        {{> "systems/wildsea/templates/sheets/player/mires.hbs" type="mires"}}
+      </div>
+    </section>
   </div>
 </div>

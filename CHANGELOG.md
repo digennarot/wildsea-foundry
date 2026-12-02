@@ -1,5 +1,11 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.30
+
+- Character sheets: added tabs and visible edit buttons for aspects, temporary tracks, resources, drives, mires and milestones
+- Resource sheets: added an editor for their details
+- Character tabs: improved contrast and keyboard accessibility, and moved resources to their own tab
+
 ## v0.2.29
 
 - Fix: the character generator offers additional compendium resources, drives, and mires when the selected backgrounds provide too few to finish creation

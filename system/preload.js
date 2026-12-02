@@ -83,11 +83,12 @@ export const loadHandlebarsHelpers = () => {
   )
   Handlebars.registerHelper('selectOptGroup', (values, options) => {
     const { label, selected } = options?.hash
-    let html = `<optgroup label="${label}">`
-    for (const key of Object.keys(values)) {
-      html += `<option value="${key}"`
+    const escape = Handlebars.escapeExpression
+    let html = `<optgroup label="${escape(label)}">`
+    for (const [key, value] of Object.entries(values)) {
+      html += `<option value="${escape(key)}"`
       if (selected === key) html += ` selected`
-      html += `>${values[key]}</option>`
+      html += `>${escape(value)}</option>`
     }
     html += '</optgroup>'
     return html

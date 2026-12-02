@@ -5,6 +5,9 @@
     {{else}}
       <p><em>{{localize "wildsea.missing"}}</em></p>
     {{/if}}
+    {{#if @root.editable}}
+      <button type="button" class="roll-bonus" data-action="editPlayerSlimItem" data-item-id="{{id}}" data-item-type="{{type}}" aria-label="{{localize 'wildsea.edit'}}: {{text}}" title="{{localize 'wildsea.edit'}}"><i class="fas fa-edit"></i></button>
+    {{/if}}
   </div>
   <div>
     {{> "systems/wildsea/templates/shared/track.hbs" track id=id type=type}}

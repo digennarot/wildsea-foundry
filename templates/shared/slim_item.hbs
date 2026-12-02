@@ -4,4 +4,7 @@
     {{else}}
       <em>{{localize "wildsea.missing"}}</em>
     {{/if}}
+    {{#if (eq @root.actor.type "player")}}{{#if @root.editable}}
+      <button type="button" class="roll-bonus" data-action="editPlayerSlimItem" data-item-id="{{id}}" data-item-type="{{type}}" aria-label="{{localize 'wildsea.edit'}}: {{text}}" title="{{localize 'wildsea.edit'}}"><i class="fas fa-edit"></i></button>
+    {{/if}}{{/if}}
 </div>

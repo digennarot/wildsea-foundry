@@ -10,13 +10,18 @@ export const runMigrations = async () => {
   }
 }
 
-async function migrateTrackVisibility() {
-  const tracks = game.settings.get('wildsea', 'activeTracks')
-  for (const track of Object.values(tracks)) {
+export const normalizeTrackVisibility = (tracks) => {
+  for (const [id, track] of Object.entries(tracks)) {
     track.visibility = track.firefly ? 'secret' : 'open'
-    tracks[track.id] = track
+    tracks[id] = track
   }
+  return tracks
+}
 
+async function migrateTrackVisibility() {
+  const tracks = normalizeTrackVisibility(
+    game.settings.get('wildsea', 'activeTracks'),
+  )
   await game.settings.set('wildsea', 'activeTracks', tracks)
 }
 

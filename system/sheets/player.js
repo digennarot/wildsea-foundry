@@ -3,11 +3,33 @@ import { listToRows } from '../helpers.js'
 import WildseaActorSheet, { bySort, sheetPart } from './actor.js'
 
 export default class WildseaPlayerSheet extends WildseaActorSheet {
+  static DEFAULT_OPTIONS = {
+    actions: {
+      editPlayerItem: function (_event, target) {
+        return this.actor.items.get(target.dataset.itemId)?.sheet.render({ force: true })
+      },
+      editPlayerSlimItem: function (_event, target) {
+        return this.editSlimItem(target.dataset.itemId, target.dataset.itemType)
+      },
+    },
+  }
+
   static PARTS = sheetPart('player.hbs')
+
+  tabGroups = { primary: 'background' }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options)
     const { itemTypes, system } = this.actor
+    const active = this.tabGroups.primary
+    context.tabs = {
+      background: '',
+      skills: '',
+      aspects: '',
+      resources: '',
+      drives: '',
+      [active]: 'active',
+    }
 
     context.edgesList = listToRows(WILDSEA.edges, 3)
     context.skillsList = listToRows(WILDSEA.skills, 2)

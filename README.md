@@ -51,6 +51,18 @@ remove the highest results. A pool is at most six dice. If there is nothing to
 roll (no dice, or a cut that would remove every die) the character rolls 1d6
 and a triumph counts as a conflict.
 
+### Editing a character
+
+Edit the name, image and background directly on the sheet. Click a rank or
+track to mark it, right-click to clear it, and Shift- or Ctrl-click to burn or
+unburn track boxes. Use the pencil buttons to edit aspects, temporary tracks,
+resources, drives, mires and milestones; their context menus also offer editing
+and deletion. Resources have their own character sheet tab. The item editor
+includes the aspect track length and description, and the resource type, tags,
+used state and details. Add entries with the plus
+buttons or by dropping them from a compendium. Advancement costs and narrative
+decisions are handled manually.
+
 ### Journal enrichers
 
 You can embed these in any journal or rich-text field:

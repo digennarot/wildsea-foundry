@@ -230,3 +230,55 @@ test('sheet actions select a suggested edge and shift-roll without consuming the
     Object.assign(globalThis, saved)
   }
 })
+
+test('player edit actions open embedded items and save narrative entries', async () => {
+  const saved = { foundry: globalThis.foundry, game: globalThis.game }
+  globalThis.foundry = {
+    applications: {
+      api: {
+        HandlebarsApplicationMixin: (Base) => Base,
+        DialogV2: { wait: async ({ buttons }) => buttons[0].callback(null, { form: { text: { value: ' Updated drive ' } } }) },
+      },
+      sheets: { ActorSheetV2: class {} },
+      handlebars: { renderTemplate: async () => '' },
+    },
+    utils: { deepClone: structuredClone },
+  }
+  globalThis.game = { i18n: { localize: (key) => key } }
+  try {
+    const { default: Sheet } = await import('../system/sheets/player.js')
+    const sheet = new Sheet()
+    const base = Object.getPrototypeOf(Sheet.prototype)
+    const prepareContext = base._prepareContext
+    try {
+      base._prepareContext = async () => ({ system: {} })
+      sheet.actor = {
+        system: { milestones: [] },
+        itemTypes: { resource: [], aspect: [], temporaryTrack: [] },
+      }
+      sheet.tabGroups.primary = 'resources'
+      const context = await sheet._prepareContext({})
+      assert.equal(context.tabs.resources, 'active')
+      assert.equal(context.tabs.skills, '')
+    } finally {
+      base._prepareContext = prepareContext
+    }
+    let rendered
+    let update
+    sheet.actor = {
+      items: new Map([['aspect', { sheet: { render: (options) => { rendered = options } } }]]),
+      system: { drives: [{ id: 'drive', text: 'Old drive' }] },
+      update: (data) => { update = data },
+    }
+
+    await Sheet.DEFAULT_OPTIONS.actions.editPlayerItem.call(sheet, null, { dataset: { itemId: 'aspect' } })
+    assert.deepEqual(rendered, { force: true })
+    await Sheet.DEFAULT_OPTIONS.actions.editPlayerSlimItem.call(sheet, null, {
+      dataset: { itemId: 'drive', itemType: 'drives' },
+    })
+    assert.deepEqual(update, { 'system.drives': [{ id: 'drive', text: 'Updated drive' }] })
+    assert.equal(sheet.actor.system.drives[0].text, 'Old drive')
+  } finally {
+    Object.assign(globalThis, saved)
+  }
+})

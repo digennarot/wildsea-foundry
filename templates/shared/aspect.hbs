@@ -1,6 +1,9 @@
 <div class="aspect item {{#if (lookup @root.rollState.aspects id)}}roll-linked{{/if}}" data-item-id="{{id}}">
   <h3 class="light handle">
     <span data-action="collapse" class="itemContextMenu">{{name}}</span>
+    {{#if (eq @root.actor.type "player")}}{{#if @root.editable}}
+    <button type="button" class="roll-bonus" data-action="editPlayerItem" data-item-id="{{id}}" aria-label="{{localize 'wildsea.edit'}}: {{name}}" title="{{localize 'wildsea.edit'}}"><i class="fas fa-edit"></i></button>
+    {{/if}}{{/if}}
     {{#if @root.quickRoll}}{{#unless (eq type "temporaryTrack")}}
     <button type="button" class="roll-bonus {{#if (lookup @root.rollState.aspects id)}}roll-selected{{/if}}" data-action="toggleAspectRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.aspects id)}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.bonus'}}">+1d6</button>
     {{/unless}}{{/if}}

@@ -1934,6 +1934,33 @@ a.inline-roll.unstyled {
   padding: 0 0.35rem;
   line-height: 1.5;
 }
+.wildsea-sheet.actor .wildsea .navigation nav.player-tabs button {
+  font-family: 'Teko', sans-serif;
+  text-transform: uppercase;
+  min-width: 0;
+  height: auto;
+  padding: 0.5rem 0.5rem 0;
+  font-size: 1.3rem;
+  line-height: 1.3rem;
+  font-weight: 600;
+  text-transform: initial;
+  background: #45453d;
+  color: #f9f9f9;
+}
+.wildsea-sheet.actor .wildsea .navigation nav.player-tabs button.active {
+  background: #f8a923;
+  color: #17160f;
+}
+.wildsea-sheet.actor .wildsea .navigation nav.player-tabs button:focus-visible {
+  outline: 2px solid #f9f9f9;
+  outline-offset: -3px;
+}
+.wildsea-sheet.actor .wildsea.player-sheet .roll-bonus {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  vertical-align: middle;
+}
 .wildsea-sheet.actor .window-content,
 .wildsea-sheet.actor .wildsea {
   background: #17160f;

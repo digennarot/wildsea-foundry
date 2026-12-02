@@ -57,10 +57,10 @@ const enrichItem = async (match) => {
       traits.push(trackText(item.system.track))
     if (item.system.type) {
       if (!['design', 'fitting'].includes(item.type))
-        traits.push(item.system.type)
+        traits.push(escape(item.system.type))
     }
 
-    html = `<h3><a class="content-link" data-link draggable="true" data-uuid="${item.uuid}" data-id="${item.id}">${itemName}</a>`
+    html = `<h3><a class="content-link" data-link draggable="true" data-uuid="${escape(item.uuid)}" data-id="${escape(item.id)}">${itemName}</a>`
     if (traits.length > 0) html += ` <small>${traits.join(' ')}</small>`
     html += '</h3>'
     if (item.system.details) html += item.system.details
