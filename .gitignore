@@ -8,5 +8,8 @@ node_modules/*
 # Manuale di riferimento (materiale protetto da copyright)
 Wildsea-Wilderness-ITA.md
 
+# Musica per il tavolo, non distribuita col sistema
+music/
+
 # Non escludere i write-ahead log di LevelDB dei compendi
 !packs/**/*.log

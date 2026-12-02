@@ -47,6 +47,8 @@ test('readPool cuts the highest dice and reads the best one left', () => {
   assert.deepEqual([...cutIndexes], [0])
   assert.equal(highest, 5)
   assert.equal(outcome, 'conflict')
+  // a negative cut (typed in a form) cuts nothing
+  assert.equal(readPool([6, 5, 2], -1).highest, 6)
 })
 
 test('readPool: doubles among kept dice are a twist, cut dice do not count', () => {

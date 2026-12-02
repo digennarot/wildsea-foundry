@@ -59,10 +59,7 @@ export const markTrack = ({ value = 0, burn = 0, max = 0 }, change, isBurn) => {
 export const clickModifiers = (event) => event.shiftKey || event.ctrlKey
 
 export const renderTemplate = (path, data) =>
-  (foundry.applications?.handlebars?.renderTemplate ?? globalThis.renderTemplate)(
-    path,
-    data,
-  )
+  foundry.applications.handlebars.renderTemplate(path, data)
 
 // Anchors a non-popout panel after #ui-top and renders it whenever the canvas is ready.
 // If #ui-top is not in the DOM yet, the anchor is retried right before the first render,

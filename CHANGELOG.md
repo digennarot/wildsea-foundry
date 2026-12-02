@@ -1,5 +1,14 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.25
+
+- Security: the labels of `@Track[...]{...}` and the names of `@DisplayItem[...]{...}` are shown as text, so HTML written in them can no longer run in another player's (or the GM's) browser
+- Fix: a negative cut typed in the dice pool no longer cuts every die but the lowest; it counts as no cut
+- The dice tray rolls through the same dice engine as the sheets: cut dice show as dropped in Dice So Nice!, and the roll's total is the die that counts instead of the sum of the dice
+- Wildsea Ship Combat: a negative accuracy modifier now lowers the chance to hit in full hit resolution too (a natural 6 still hits), as it already did for single shots
+- The release zip includes `macros/tiro-wildsea.js`, and the release workflow runs every test file
+- Removed leftovers for Foundry versions before 14 (TinyMCE styles, the old global `renderTemplate`)
+
 ## v0.2.24
 
 - Foundry VTT 14 only. `template.json` is gone: every actor and item type has a data model (`system/data/models.js`), composed from shared field components (tracks, slim lists, ratings, rating mods, hazard senses). Strings saved in old worlds (such as a blank track size or a rating mod of "2") are read as numbers, and the old "conconct" skill becomes Concoct

@@ -79,10 +79,6 @@ Hooks.once('init', () => {
   sheet(Item, WildseaAttributeSheet, ['attribute'])
   sheet(Item, WildseaShipPartSheet, ['shipPart'])
   sheet(JournalEntry, WildseaJournalSheet)
-
-  // TinyMCE is gone in Foundry 14
-  if (CONFIG.TinyMCE)
-    CONFIG.TinyMCE.content_css = `${WILDSEA.root_path}/styles/tinymce.css`
 })
 
 // Compendium translations, applied by the Babele module when it is active

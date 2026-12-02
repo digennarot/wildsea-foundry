@@ -214,10 +214,7 @@ export class WildseaAdapter extends SystemAdapter {
     const [roll, outcome] = await game.wildsea.dice.rollPool(pool)
     const SL = poolSuccessLevel(outcome)
 
-    const renderTemplate =
-      foundry.applications?.handlebars?.renderTemplate ??
-      globalThis.renderTemplate
-    const content = await renderTemplate(
+    const content = await foundry.applications.handlebars.renderTemplate(
       'systems/wildsea/templates/chat/roll.hbs',
       outcome,
     )
@@ -387,7 +384,8 @@ export class WildseaAdapter extends SystemAdapter {
   }
 
   // A Wildsea pool of one die plus one per point of modifier; its highest die
-  // must reach the target's number, raised by the pilot's evasion
+  // must reach the target's number, raised by the pilot's evasion. A penalty
+  // cannot take dice below one, so it lowers the die read, as in isHit
   async resolveHitRoll(context) {
     const { modifiers = [], weaponItem, targetActor, options = {} } = context
     const total = modifiers.reduce((sum, m) => sum + (m.value ?? 0), 0)
@@ -403,10 +401,12 @@ export class WildseaAdapter extends SystemAdapter {
       },
     )
 
-    const hit = (outcome.total ?? 0) >= target
+    const score = (outcome.total ?? 0) + Math.min(0, Math.round(total))
+    // a natural 6 always hits
+    const hit = outcome.total === 6 || score >= target
     return {
       hit,
-      sl: hit ? Math.max(1, SL) : Math.min(-1, (outcome.total || 1) - target),
+      sl: hit ? Math.max(1, SL) : Math.min(-1, score - target),
       roll,
       message,
       displayTarget: target,
