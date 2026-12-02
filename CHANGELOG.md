@@ -1,5 +1,9 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.31
+
+- Character sheets: moved temporary tracks to their own tab
+
 ## v0.2.30
 
 - Character sheets: added tabs and visible edit buttons for aspects, temporary tracks, resources, drives, mires and milestones

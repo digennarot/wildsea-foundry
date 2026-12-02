@@ -26,6 +26,7 @@ export default class WildseaPlayerSheet extends WildseaActorSheet {
       background: '',
       skills: '',
       aspects: '',
+      temporaryTracks: '',
       resources: '',
       drives: '',
       [active]: 'active',

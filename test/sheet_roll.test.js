@@ -256,9 +256,10 @@ test('player edit actions open embedded items and save narrative entries', async
         system: { milestones: [] },
         itemTypes: { resource: [], aspect: [], temporaryTrack: [] },
       }
-      sheet.tabGroups.primary = 'resources'
+      sheet.tabGroups.primary = 'temporaryTracks'
       const context = await sheet._prepareContext({})
-      assert.equal(context.tabs.resources, 'active')
+      assert.equal(context.tabs.temporaryTracks, 'active')
+      assert.equal(context.tabs.resources, '')
       assert.equal(context.tabs.skills, '')
     } finally {
       base._prepareContext = prepareContext

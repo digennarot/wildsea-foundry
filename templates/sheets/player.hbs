@@ -15,6 +15,7 @@
         <button type="button" data-action="tab" data-group="primary" data-tab="aspects" class="{{tabs.aspects}}" aria-pressed="{{#if tabs.aspects}}true{{else}}false{{/if}}">{{localize "wildsea.aspects"}}</button>
         <button type="button" data-action="tab" data-group="primary" data-tab="resources" class="{{tabs.resources}}" aria-pressed="{{#if tabs.resources}}true{{else}}false{{/if}}">{{localize "wildsea.resources"}}</button>
         <button type="button" data-action="tab" data-group="primary" data-tab="drives" class="{{tabs.drives}}" aria-pressed="{{#if tabs.drives}}true{{else}}false{{/if}}">{{localize "wildsea.drives"}}</button>
+        <button type="button" data-action="tab" data-group="primary" data-tab="temporaryTracks" class="{{tabs.temporaryTracks}}" aria-pressed="{{#if tabs.temporaryTracks}}true{{else}}false{{/if}}">{{localize "wildsea.temporaryTracks"}}</button>
       </nav>
     </section>
 
@@ -33,10 +34,6 @@
           aspects=aspects
           title=(localize "wildsea.aspects")
           type="aspect"}}
-        {{> "systems/wildsea/templates/shared/aspects.hbs"
-          aspects=temporaryTracks
-          title=(localize "wildsea.temporaryTracks")
-          type="temporaryTrack"}}
       </div>
       <div class="tab-resources tab flexcol spaced {{tabs.resources}}" data-group="primary" data-tab="resources">
         {{> "systems/wildsea/templates/sheets/player/resources.hbs"}}
@@ -44,6 +41,12 @@
       <div class="tab-drives tab flexcol spaced {{tabs.drives}}" data-group="primary" data-tab="drives">
         {{> "systems/wildsea/templates/sheets/player/drives.hbs"}}
         {{> "systems/wildsea/templates/sheets/player/mires.hbs" type="mires"}}
+      </div>
+      <div class="tab-temporary-tracks tab flexcol spaced {{tabs.temporaryTracks}}" data-group="primary" data-tab="temporaryTracks">
+        {{> "systems/wildsea/templates/shared/aspects.hbs"
+          aspects=temporaryTracks
+          title=(localize "wildsea.temporaryTracks")
+          type="temporaryTrack"}}
       </div>
     </section>
   </div>
