@@ -2072,9 +2072,3 @@ body.cinematic-mode::before {
     background-position: 300px 500px, -320px 890px, 315px 515px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  body.cinematic-mode::before {
-    animation: none;
-  }
-}

@@ -1,8 +1,12 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.33
+
+- Storyteller's Cinema: the falling leaves always animate, even when the system requests reduced motion
+
 ## v0.2.32
 
-- Storyteller's Cinema: added an animated full-screen autumn-leaf overlay in cinematic mode, which becomes still with reduced motion
+- Storyteller's Cinema: added an animated full-screen autumn-leaf overlay in cinematic mode
 
 ## v0.2.31
 
