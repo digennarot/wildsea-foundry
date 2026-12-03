@@ -1200,3 +1200,30 @@ a.inline-roll {
 .wildsea-sheet .roll-linked {
   outline: 2px solid @yellow;
 }
+
+body.cinematic-mode::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.8;
+  background-image: url('../assets/falling-leaves.svg'),
+    url('../assets/falling-leaves.svg'), url('../assets/falling-leaves.svg');
+  background-size: 300px 500px, 420px 700px, 260px 430px;
+  background-position: 0 0, 100px 190px, 55px 85px;
+  background-repeat: repeat;
+  animation: wildsea-falling-leaves 28s linear infinite;
+}
+
+@keyframes wildsea-falling-leaves {
+  to {
+    background-position: 300px 500px, -320px 890px, 315px 515px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.cinematic-mode::before {
+    animation: none;
+  }
+}

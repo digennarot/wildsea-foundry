@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500">
+  <defs>
+    <path id="maple" d="M0 28 -4 18 -13 22 -11 13 -20 8 -10 5 -12 -4 -4 0 0 -10 4 0 12 -4 10 5 20 8 11 13 13 22 4 18Z"/>
+    <path id="blade" d="M0 28C-4 19-14 12-14 3-14-6-5-12 0-18 5-12 14-6 14 3 14 12 4 19 0 28Z"/>
+    <path id="oak" d="M0 28C-3 21-12 20-8 14-17 12-13 5-8 3-16-4-10-10-4-7-2-15 2-15 4-7 11-12 15-6 10 1 19 4 13 10 8 12 14 18 4 21 0 28Z"/>
+    <path id="ginkgo" d="M0 28C-1 19-8 16-14 11-22 5-19-4-12-8-7-11-3-7 0-3 3-7 7-11 12-8 19-4 22 5 14 11 8 16 1 19 0 28Z"/>
+    <path id="veins" d="M0 28 0-10M0 18-9 10M0 14 9 7M0 7-7 3M0 2 7-2"/>
+  </defs>
+  <g transform="translate(42 72) rotate(-28) scale(.85)">
+    <use href="#maple" fill="#e77d2e"/>
+    <use href="#veins" fill="none" stroke="#925321" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(180 118) rotate(34) scale(.68)">
+    <use href="#blade" fill="#c9954c"/>
+    <use href="#veins" fill="none" stroke="#805a2e" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(95 230) rotate(14) scale(.95)">
+    <use href="#oak" fill="#d65e36"/>
+    <use href="#veins" fill="none" stroke="#893d2b" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(245 282) rotate(-46) scale(.72)">
+    <use href="#maple" fill="#e4a43c"/>
+    <use href="#veins" fill="none" stroke="#966428" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(48 374) rotate(48) scale(.76)">
+    <use href="#ginkgo" fill="#b98745"/>
+    <use href="#veins" fill="none" stroke="#76562e" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(180 438) rotate(-12) scale(.9)">
+    <use href="#blade" fill="#e77d2e"/>
+    <use href="#veins" fill="none" stroke="#925321" stroke-width="1.2"/>
+  </g>
+</svg>

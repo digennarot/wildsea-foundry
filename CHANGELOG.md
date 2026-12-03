@@ -1,5 +1,9 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.32
+
+- Storyteller's Cinema: added an animated full-screen autumn-leaf overlay in cinematic mode, which becomes still with reduced motion
+
 ## v0.2.31
 
 - Character sheets: moved temporary tracks to their own tab
