@@ -155,6 +155,9 @@ export const rollPool = async (dicePool) => {
       dicePool,
       results,
       dice: cardDice(rolled, cutIndexes, topIndex),
+      // kept so a card can be read again with another cut
+      rolled,
+      desperate: zeroDice,
       twist,
       total: highest,
       displayFormula,

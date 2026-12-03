@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RollPoolComponent, RollPoolValidator, WildseaDiceEngine } from '../system/roll_pool.js'
+import {
+  ResourceCommitter,
+  RollPoolComponent,
+  RollPoolValidator,
+  WildseaDiceEngine,
+} from '../system/roll_pool.js'
+import { recut, rollNotes, setupRollCard } from '../system/roll_card.js'
+import { TrackComponent } from '../system/track_component.js'
 
 const actor = () => {
   const items = new Map([
@@ -279,6 +286,214 @@ test('player edit actions open embedded items and save narrative entries', async
     })
     assert.deepEqual(update, { 'system.drives': [{ id: 'drive', text: 'Updated drive' }] })
     assert.equal(sheet.actor.system.drives[0].text, 'Old drive')
+  } finally {
+    Object.assign(globalThis, saved)
+  }
+})
+
+test('full tracks and spent resources are flagged, unless already picked', () => {
+  const a = actor()
+  a.items.set('f', { type: 'aspect', system: { track: { value: 3, max: 3 } } })
+  a.items.set('i', {
+    type: 'temporaryTrack',
+    system: { type: 'Ferita', track: { value: 0, max: 3 } },
+  })
+  a.items.get('r').system.used = true
+  const pool = new RollPoolComponent()
+  assert.deepEqual(pool.blocked(a), {
+    f: 'fullTrack',
+    i: 'notBonus',
+    r: 'used',
+  })
+  pool.aspects.push('f')
+  assert.deepEqual(pool.blocked(a), { i: 'notBonus', r: 'used' })
+  assert.throws(() => {
+    pool.aspects.push('i')
+    RollPoolValidator.validate(a, pool)
+  }, /unavailable/)
+})
+
+test('a temporary track is an advantage that loses one box per roll', async () => {
+  const a = actor()
+  a.items.set('t', {
+    id: 't',
+    name: 'Well fed',
+    type: 'temporaryTrack',
+    system: { type: 'Bonus', track: { value: 1, burn: 0, max: 3 } },
+  })
+  const pool = new RollPoolComponent()
+  pool.toggle('aspects', 't')
+  pool.toggle('aspects', 'a')
+  RollPoolValidator.validate(a, pool)
+  assert.deepEqual(await ResourceCommitter.commit(a, pool), ['Well fed'])
+  assert.deepEqual(a.updates, ['Item', [{ _id: 't', 'system.track.value': 2 }]])
+
+  a.updates = undefined
+  const aspectsOnly = new RollPoolComponent()
+  aspectsOnly.toggle('aspects', 'a')
+  assert.deepEqual(await ResourceCommitter.commit(a, aspectsOnly), [])
+  assert.equal(a.updates, undefined)
+
+  a.items.get('t').system.track.value = 3
+  assert.throws(() => RollPoolValidator.validate(a, pool), /unavailable/)
+})
+
+test('only active raider ship-part tracks are available on a roll card', () => {
+  const a = actor()
+  a.items.set('p', {
+    id: 'p',
+    name: 'Iron hull',
+    type: 'shipPart',
+    system: { track: { value: 1, burn: 0, max: 3 } },
+  })
+  const targets = TrackComponent.targets(a)
+  assert.deepEqual(targets.find((g) => g.group === 'wildsea.NAVAL.parts').options, [
+    { ref: 'shipPart:p', label: 'Iron hull' },
+  ])
+})
+
+test('quick consecutive marks all count and a full track refuses more', async () => {
+  const saved = globalThis.foundry
+  globalThis.foundry = { utils: { deepClone: structuredClone } }
+  try {
+    const mires = [{ id: 'm', text: 'Fear', track: { value: 0, burn: 0, max: 2 } }]
+    const a = {
+      system: { mires },
+      items: new Map(),
+      async update(data) {
+        // a slow write: a second click would read the old value without the queue
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        this.system.mires = data['system.mires']
+      },
+    }
+    const target = { itemType: 'mires', itemId: 'm' }
+    const results = await Promise.all([
+      TrackComponent.mark(a, target, 1),
+      TrackComponent.mark(a, target, 1),
+      TrackComponent.mark(a, target, 1),
+    ])
+    assert.deepEqual(results, [true, true, false])
+    assert.equal(a.system.mires[0].track.value, 2)
+    assert.deepEqual(TrackComponent.targets(a), [])
+    assert.equal(await TrackComponent.mark(a, target, -1), true)
+    assert.equal(a.system.mires[0].track.value, 1)
+    assert.deepEqual(TrackComponent.targets(a)[0].options, [{ ref: 'mires:m', label: 'Fear' }])
+  } finally {
+    globalThis.foundry = saved
+  }
+})
+
+test('embedded track updates use one actor update', async () => {
+  const saved = globalThis.foundry
+  globalThis.foundry = { utils: { deepClone: structuredClone } }
+  try {
+    const item = {
+      id: 'a',
+      type: 'aspect',
+      name: 'Iron skin',
+      system: { track: { value: 0, burn: 0, max: 2 } },
+    }
+    const a = {
+      system: {},
+      items: new Map([['a', item]]),
+      async updateEmbeddedDocuments(type, updates) {
+        this.updated = [type, updates]
+        item.system.track = updates[0]['system.track']
+      },
+    }
+    assert.equal(
+      await TrackComponent.mark(a, { itemType: 'aspect', itemId: 'a' }, 1),
+      true,
+    )
+    assert.deepEqual(a.updated, [
+      'Item',
+      [{ _id: 'a', 'system.track': { value: 1, burn: 0, max: 2 } }],
+    ])
+  } finally {
+    globalThis.foundry = saved
+  }
+})
+
+test('a card read again with another cut recomputes its dice, result and twist', () => {
+  const saved = globalThis.game
+  globalThis.game = { i18n: { localize: () => 'Cut' } }
+  try {
+    const outcome = {
+      rolled: [6, 5, 5],
+      dicePool: { cut: 0 },
+      resultText: 'triumph',
+      total: 6,
+      twist: true,
+    }
+    const one = recut(outcome, 1)
+    assert.deepEqual([one.resultText, one.total, one.twist], ['conflict', 5, true])
+    assert.equal(one.dicePool.cut, 1)
+    assert.equal(one.displayFormula, '3d6 Cut 1')
+    assert.equal(one.dice.filter((die) => die.cut).length, 1)
+    // never every die, never below zero
+    const most = recut(outcome, 9)
+    assert.deepEqual([most.dicePool.cut, most.twist], [2, false])
+    assert.equal(recut(outcome, -4).displayFormula, '3d6')
+    assert.equal(
+      recut({ ...outcome, dicePool: { cut: 1, mireCut: 1 } }, 0).dicePool.cut,
+      1,
+    )
+    assert.equal(
+      rollNotes({ parts: ['Spines'], atRisk: true }, 'disaster'),
+      'Spines · Cut',
+    )
+    assert.equal(rollNotes({ parts: ['Spines'], atRisk: true }, 'conflict'), 'Spines')
+  } finally {
+    globalThis.game = saved
+  }
+})
+
+test('a roll-card author can use actions without ChatMessage ownership', async () => {
+  const saved = {
+    Hooks: globalThis.Hooks,
+    foundry: globalThis.foundry,
+    fromUuid: globalThis.fromUuid,
+  }
+  let hook
+  let actionListener
+  globalThis.Hooks = { on: (_name, callback) => { hook = callback } }
+  globalThis.foundry = {
+    applications: { handlebars: { renderTemplate: async () => '<footer></footer>' } },
+  }
+  globalThis.fromUuid = async () => ({
+    isOwner: true,
+    items: new Map(),
+    system: {},
+  })
+  try {
+    setupRollCard()
+    const footer = {
+      addEventListener: (_name, callback) => { actionListener = callback },
+    }
+    let actionsAdded = false
+    const card = {
+      querySelector: (selector) =>
+        selector === ':scope > .roll-actions'
+          ? actionsAdded ? footer : null
+          : footer,
+      insertAdjacentHTML() { actionsAdded = true },
+    }
+    await hook(
+      {
+        isAuthor: true,
+        isOwner: false,
+        getFlag: () => ({
+          actorUuid: 'Actor.owner',
+          outcome: { dicePool: { cut: 0 }, rolled: [4], resultText: 'conflict' },
+          notes: { parts: [] },
+          adjustable: false,
+          resources: [],
+          marked: [],
+        }),
+      },
+      { querySelector: () => card },
+    )
+    assert.equal(typeof actionListener, 'function')
   } finally {
     Object.assign(globalThis, saved)
   }

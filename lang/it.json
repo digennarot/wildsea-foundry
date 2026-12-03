@@ -284,7 +284,25 @@
       "unavailable": "Un elemento selezionato non è disponibile, è usato oppure ha il tracciato pieno.",
       "notOwner": "Devi possedere l'attore per tirare dalla scheda.",
       "rollFailed": "Tiro o aggiornamento delle risorse fallito; consulta la console.",
-      "chatFailed": "Risorse consumate, ma il messaggio non è stato creato; consulta la console."
+      "chatFailed": "Risorse consumate, ma il messaggio non è stato creato; consulta la console.",
+      "fullTrack": "Tracciato pieno: non utilizzabile finché non viene guarito o riparato",
+      "notBonus": "Solo i tracciati temporanei di tipo Bonus possono aggiungere un dado vantaggio.",
+      "boxMarked": "{name}: casella segnata",
+      "bonusTemporary": "Seleziona dado vantaggio (quando tiri si segna una casella di questo bonus)",
+      "bonusWhisper": "Seleziona dado vantaggio (un sussurro pronunciato è perduto: consumalo dalla carta del tiro)"
+    },
+    "ROLLCARD": {
+      "lessCut": "Rimuovi una riduzione e rileggi i dadi",
+      "moreCut": "Aggiungi una riduzione e rileggi i dadi",
+      "spend": "Segna come usata",
+      "restore": "Ripristina",
+      "resourceHint": "Una risorsa usata per un vantaggio è a rischio in caso di disastro o danno",
+      "markTarget": "Tracciato da segnare",
+      "mark": "Segna una casella",
+      "undo": "Annulla",
+      "undoHint": "Ripulisci la casella segnata da questa carta",
+      "nothingToMark": "Quel tracciato non ha più caselle da segnare.",
+      "failed": "Azione fallita; consulta la console."
     },
     "TRAY": {
       "title": "Vassoio dei Dadi",

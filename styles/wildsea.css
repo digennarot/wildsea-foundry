@@ -1663,6 +1663,7 @@ a.inline-roll.unstyled {
   background: #a95c8d;
   color: #f9f9f9;
   font-size: 0.75rem;
+  border-top: 2px dashed #f9f9f9;
 }
 .wildsea-roll .roll-twist h4 {
   margin: 0;
@@ -1675,6 +1676,43 @@ a.inline-roll.unstyled {
 }
 .wildsea-roll .roll-twist p {
   margin: 0;
+}
+.wildsea-roll .roll-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  border-top: 1px solid #e0dfd3;
+  background: #efeee6;
+  font-size: 0.75rem;
+  color: #2d2a2b;
+}
+.wildsea-roll .roll-actions[inert] {
+  opacity: 0.6;
+}
+.wildsea-roll .roll-actions .roll-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.wildsea-roll .roll-actions .roll-action-row:not(:has(*)) {
+  display: none;
+}
+.wildsea-roll .roll-actions .roll-action-row.at-risk button:not([aria-pressed='true']) {
+  border-color: #bb434e;
+}
+.wildsea-roll .roll-actions button,
+.wildsea-roll .roll-actions select {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0 0.4rem;
+  line-height: 1.5;
+}
+.wildsea-roll .roll-actions button[aria-pressed='true'] {
+  background: #626256;
+  color: #f9f9f9;
 }
 /* AppV2 wraps the panel templates: the wrapper must not change their layout */
 #wildsea-tracks-panel,
@@ -2050,6 +2088,10 @@ a.inline-roll.unstyled {
 }
 .wildsea-sheet .roll-linked {
   outline: 2px solid #f8a923;
+}
+.wildsea-sheet .roll-bonus:disabled:not(.roll-selected) {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 body.cinematic-mode::before {

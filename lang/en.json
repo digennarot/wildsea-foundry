@@ -284,7 +284,25 @@
       "unavailable": "A selected item is unavailable, spent, or its track is full.",
       "notOwner": "You must own this actor to roll from its sheet.",
       "rollFailed": "The roll or resource update failed; check the console.",
-      "chatFailed": "Resources were spent, but the chat message could not be created; check the console."
+      "chatFailed": "Resources were spent, but the chat message could not be created; check the console.",
+      "fullTrack": "Track full: not usable until healed or repaired",
+      "notBonus": "Only temporary tracks labelled Bonus can add an advantage die.",
+      "boxMarked": "{name}: box marked",
+      "bonusTemporary": "Toggle advantage die (a box of this bonus is marked when you roll)",
+      "bonusWhisper": "Toggle advantage die (a whisper that is spoken is lost: spend it from the roll card)"
+    },
+    "ROLLCARD": {
+      "lessCut": "Remove a cut and read the dice again",
+      "moreCut": "Add a cut and read the dice again",
+      "spend": "Mark used",
+      "restore": "Restore",
+      "resourceHint": "A resource used for advantage is at risk on a disaster or damage",
+      "markTarget": "Track to mark",
+      "mark": "Mark a box",
+      "undo": "Undo",
+      "undoHint": "Clear the box marked from this card",
+      "nothingToMark": "That track has no box left to mark.",
+      "failed": "The action failed; check the console."
     },
     "TRAY": {
       "title": "Dice Tray",

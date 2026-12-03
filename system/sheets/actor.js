@@ -3,20 +3,21 @@ import {
   clamp,
   clickModifiers,
   enrich,
-  markTrack,
   moveNextTo,
   renderTemplate,
-  withDefaultTrackMax,
 } from '../helpers.js'
 import { renderDialog } from '../dialog.js'
 import { postRollCard } from '../dice.js'
 import { ratingMarks } from '../naval_rules.js'
 import SortableJS from '../lib/sortable.complete.esm.js'
 import {
+  ResourceCommitter,
   RollPoolComponent,
   RollPoolValidator,
   WildseaDiceEngine,
 } from '../roll_pool.js'
+import { rollNotes, sheetRollFlags } from '../roll_card.js'
+import { TrackComponent } from '../track_component.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
@@ -186,22 +187,43 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
         (id) => this.actor.items.get(id).name,
       )
       const [roll, outcome] = await WildseaDiceEngine.roll(pool, this.actor)
+      const spent = await ResourceCommitter.commit(this.actor, pool)
       rolled = true
       if (source === this.rollPool) this._rollPool = new RollPoolComponent()
-      if (outcome.resultText === 'disaster' && pool.resources.length)
-        names.push(game.i18n.localize('wildsea.QUICKROLL.resourcesAtRisk'))
       const marks = pool.rating ? ratingMarks(outcome.resultText) : 0
-      if (marks)
-        names.push(
-          game.i18n.format('wildsea.QUICKROLL.ratingMarked', {
-            rating: game.i18n.localize(`wildsea.${pool.rating}`),
-          }),
-        )
-      outcome.notes = names.join(' · ')
+      const parts = [
+        ...names,
+        ...spent.map((name) =>
+          game.i18n.format('wildsea.QUICKROLL.boxMarked', { name }),
+        ),
+        ...(marks
+          ? [
+              game.i18n.format('wildsea.QUICKROLL.ratingMarked', {
+                rating: game.i18n.localize(`wildsea.${pool.rating}`),
+              }),
+            ]
+          : []),
+      ]
+      const notes = { parts, atRisk: pool.resources.length > 0 }
+      outcome.notes = rollNotes(notes, outcome.resultText)
       if (pool.presence)
         outcome.title = `${game.i18n.localize('wildsea.presence')}: ${game.i18n.localize(`wildsea.${pool.presence}`)}`
-      await postRollCard(roll, outcome, ChatMessage.getSpeaker({ actor: this.actor }))
-      if (marks) await this.adjustRating(pool.rating, marks, false)
+      await postRollCard(
+        roll,
+        outcome,
+        ChatMessage.getSpeaker({ actor: this.actor }),
+        {
+          flags: {
+            wildsea: { roll: sheetRollFlags(this.actor, pool, outcome, notes) },
+          },
+        },
+      )
+      if (marks)
+        await TrackComponent.mark(
+          this.actor,
+          { itemType: 'rating', itemId: pool.rating },
+          marks,
+        )
       await this.render()
     } catch (error) {
       console.error('wildsea | Sheet roll failed', error)
@@ -245,6 +267,7 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
         rating: this.rollPool.rating,
         aspects: Object.fromEntries(this.rollPool.aspects.map((id) => [id, true])),
         resources: Object.fromEntries(this.rollPool.resources.map((id) => [id, true])),
+        blocked: this.rollPool.blocked(actor),
         advantage: this.rollPool.advantageDice,
         cut: this.rollPool.cut + this.rollPool.mireCut(actor),
         mireCut: this.rollPool.mireCut(actor),
@@ -342,46 +365,25 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
    */
   async adjustTrack(event, target, change) {
     const { itemId, itemType } = target.dataset
-    const burn = clickModifiers(event)
 
     if (RANKS[itemType]) {
       const [list, max] = RANKS[itemType]
-      const current = this.actor.system[list][itemId] || 0
-      return this.actor.update({
-        [`system.${list}.${itemId}`]: clamp(current + change, max()),
-      })
+      return TrackComponent.serialize(this.actor, () =>
+        this.actor.update({
+          [`system.${list}.${itemId}`]: clamp(
+            (this.actor.system[list][itemId] || 0) + change,
+            max(),
+          ),
+        }),
+      )
     }
-    if (itemType === 'rating') return this.adjustRating(itemId, change, burn)
-    if (Array.isArray(this.actor.system[itemType]))
-      return this.adjustSlimTrack(itemId, itemType, burn, change)
-
-    const item = this.actor.items.get(itemId)
-    if (item?.system.track) {
-      const adversaryAspect =
-        item.type === 'attribute' &&
-        item.system.type === 'aspect' &&
-        ['hazard', 'raider'].includes(this.actor.type)
-      const track = adversaryAspect
-        ? withDefaultTrackMax(item.system.track)
-        : item.system.track
-      return item.update({
-        'system.track': { ...track, ...markTrack(track, change, burn) },
-      })
-    }
+    return TrackComponent.mark(
+      this.actor,
+      { itemType, itemId },
+      change,
+      clickModifiers(event),
+    )
   }
-
-  async adjustRating(rating, change, isBurn) {
-    const track = this.actor.system.ratings?.[rating]
-    if (!track) return
-    return this.actor.update({
-      [`system.ratings.${rating}`]: markTrack(
-        { ...track, max: track.max || 6 },
-        change,
-        isBurn,
-      ),
-    })
-  }
-
   async addEmbeddedDocument(itemData) {
     const docs = await this.actor.createEmbeddedDocuments('Item', [itemData])
     docs.forEach((item) => item.sheet.render({ force: true }))
@@ -430,15 +432,6 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     if (data.cancelled || !data.text) return
 
     item.text = data.text
-    return this.actor.update({ [`system.${itemType}`]: items })
-  }
-
-  async adjustSlimTrack(itemId, itemType, isBurn, value = 1) {
-    const items = this.slimList(itemType)
-    const item = items.find((i) => i.id === itemId)
-    if (!item?.track) return
-
-    Object.assign(item.track, markTrack(item.track, value, isBurn))
     return this.actor.update({ [`system.${itemType}`]: items })
   }
 

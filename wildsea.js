@@ -20,6 +20,7 @@ import WildseaNpcSheet from './system/sheets/npc.js'
 import WildseaRaiderSheet from './system/sheets/raider.js'
 import WildseaShipPartSheet from './system/sheets/ship_part.js'
 import { setupNaval } from './system/naval.js'
+import { setupRollCard } from './system/roll_card.js'
 import { localizePackFolder } from './system/pack_folder.js'
 import { setupEnrichers } from './system/enrichers.js'
 import { runMigrations } from './system/migrations.js'
@@ -54,7 +55,7 @@ Hooks.once('init', () => {
   WildseaDiceTray.setup()
   setupCinema()
   setupNaval()
-  loadHandlebarsPartials()
+  setupRollCard()
   loadHandlebarsHelpers()
   setupEnrichers()
 

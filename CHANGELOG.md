@@ -1,5 +1,11 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## v0.2.34
+
+- Sheet rolls: temporary tracks labelled Bonus can be used for advantage and lose a box when rolled; full tracks, injuries, projects and creations are unavailable as dice sources, as are used resources
+- Sheet roll cards: authors and actor owners can add or remove a cut after the roll (the result is read again), mark resources used, and mark or undo a box of an aspect, temporary track, mire, ship rating or raider part
+- Fix: quick consecutive clicks on tracks no longer lose a mark
+
 ## v0.2.33
 
 - Storyteller's Cinema: the falling leaves always animate, even when the system requests reduced motion

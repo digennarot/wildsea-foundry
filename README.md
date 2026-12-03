@@ -35,13 +35,17 @@ The player, ship and hazard sheets have a local roll tray. Click an edge or
 skill/language name to select it; selecting a skill suggests the first trained
 edge, and Shift-click rolls that skill immediately with the selected or
 suggested edge without consuming the tray.
-Use the +1d6 buttons to select relevant aspects, ship items or resources.
+Use the +1d6 buttons to select relevant aspects, ship items, bonuses or resources.
 All selected sources and manual advantage share the two-die limit. Aspects
-with a full track cannot be used; selecting an aspect does not mark its track.
-Selecting a resource for advantage does not consume it; mark it used manually
-when a specific effect spends it. Resource loss or degradation after a disaster
-or damage, and the special narrative uses of whispers, remain manually
-adjudicated. Ship rating labels retain their existing dialog; their
+and bonuses with a full track, and used resources, are greyed out and cannot be
+picked; only temporary tracks labelled Bonus can add a die (injuries, projects
+and creations remain tracks, not dice sources). Selecting an aspect does not
+mark its track (aspects are only marked by damage). Rolling with a bonus marks
+one of its boxes, as the rulebook asks. Selecting a resource for advantage does not consume it: after
+the roll, the chat card offers a button to mark it used (or give it back).
+Resource loss or degradation after a disaster or damage, and the special
+narrative uses of whispers, remain manually adjudicated. Ship rating labels
+retain their existing dialog; their
 +d6 button turns the sheet tray into a base track roll: one die per unmarked
 box, with no edge, skill or advantage, and a conflict or disaster marks a box
 of that track. Hazard presence buttons roll 1d6 plus the tray's cut.
@@ -50,6 +54,11 @@ The tray shows the pool before cut. Cuts are declared before the roll and
 remove the highest results. A pool is at most six dice. If there is nothing to
 roll (no dice, or a cut that would remove every die) the character rolls 1d6
 and a triumph counts as a conflict.
+
+The card of a sheet roll gives its owner (and the Firefly) actions after the
+roll: add or remove a cut and read the same dice again (the result and twist
+are recomputed), mark resources used, and mark a box of an aspect, temporary
+track, mire, ship rating or raider part, with a button to undo it.
 
 ### Editing a character
 

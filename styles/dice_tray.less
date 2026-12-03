@@ -373,6 +373,7 @@
     background: @purple;
     color: @white;
     font-size: 0.75rem;
+    border-top: 2px dashed @white;
 
     h4 {
       margin: 0;
@@ -384,6 +385,48 @@
     }
     p {
       margin: 0;
+    }
+  }
+
+  .roll-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.4rem 0.6rem;
+    border-top: 1px solid #e0dfd3;
+    background: #efeee6;
+    font-size: 0.75rem;
+    color: @black;
+
+    &[inert] {
+      opacity: 0.6;
+    }
+
+    .roll-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+
+      &:not(:has(*)) {
+        display: none;
+      }
+      &.at-risk button:not([aria-pressed='true']) {
+        border-color: @red;
+      }
+    }
+
+    button,
+    select {
+      width: auto;
+      min-width: 0;
+      height: auto;
+      padding: 0 0.4rem;
+      line-height: 1.5;
+    }
+    button[aria-pressed='true'] {
+      background: @mid-bg;
+      color: @white;
     }
   }
 }

@@ -1,0 +1,35 @@
+<footer class="roll-actions">
+  {{#if cut}}
+  <div class="roll-action-row">
+    <span>{{localize "wildsea.cut"}} <b>{{cut.value}}</b></span>
+    <button type="button" data-roll-action="cut" data-change="-1" {{#unless cut.canLess}}disabled{{/unless}} title="{{localize 'wildsea.ROLLCARD.lessCut'}}" aria-label="{{localize 'wildsea.ROLLCARD.lessCut'}}">-</button>
+    <button type="button" data-roll-action="cut" data-change="1" {{#unless cut.canMore}}disabled{{/unless}} title="{{localize 'wildsea.ROLLCARD.moreCut'}}" aria-label="{{localize 'wildsea.ROLLCARD.moreCut'}}">+</button>
+  </div>
+  {{/if}}
+
+  {{#if resources.length}}
+  <div class="roll-action-row {{#if disaster}}at-risk{{/if}}">
+    {{#each resources}}
+    <button type="button" data-roll-action="resource" data-item-id="{{id}}" aria-pressed="{{#if used}}true{{else}}false{{/if}}" title="{{localize 'wildsea.ROLLCARD.resourceHint'}}">
+      {{#if used}}{{localize "wildsea.ROLLCARD.restore"}}{{else}}{{localize "wildsea.ROLLCARD.spend"}}{{/if}}: {{name}}
+    </button>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <div class="roll-action-row">
+    {{#if targets.length}}
+    <select aria-label="{{localize 'wildsea.ROLLCARD.markTarget'}}">
+      {{#each targets}}
+      <optgroup label="{{localize group}}">
+        {{#each options}}<option value="{{ref}}">{{label}}</option>{{/each}}
+      </optgroup>
+      {{/each}}
+    </select>
+    <button type="button" data-roll-action="mark">{{localize "wildsea.ROLLCARD.mark"}}</button>
+    {{/if}}
+    {{#each marked}}
+    <button type="button" data-roll-action="unmark" data-index="{{@index}}" title="{{localize 'wildsea.ROLLCARD.undoHint'}}">{{localize "wildsea.ROLLCARD.undo"}}: {{label}}</button>
+    {{/each}}
+  </div>
+</footer>

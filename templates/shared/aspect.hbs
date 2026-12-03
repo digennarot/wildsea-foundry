@@ -4,9 +4,10 @@
     {{#if (eq @root.actor.type "player")}}{{#if @root.editable}}
     <button type="button" class="roll-bonus" data-action="editPlayerItem" data-item-id="{{id}}" aria-label="{{localize 'wildsea.edit'}}: {{name}}" title="{{localize 'wildsea.edit'}}"><i class="fas fa-edit"></i></button>
     {{/if}}{{/if}}
-    {{#if @root.quickRoll}}{{#unless (eq type "temporaryTrack")}}
-    <button type="button" class="roll-bonus {{#if (lookup @root.rollState.aspects id)}}roll-selected{{/if}}" data-action="toggleAspectRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.aspects id)}}true{{else}}false{{/if}}" title="{{localize 'wildsea.QUICKROLL.bonus'}}">+1d6</button>
-    {{/unless}}{{/if}}
+    {{#if @root.quickRoll}}
+    <button type="button" class="roll-bonus {{#if (lookup @root.rollState.aspects id)}}roll-selected{{/if}}" data-action="toggleAspectRoll" data-item-id="{{id}}" aria-pressed="{{#if (lookup @root.rollState.aspects id)}}true{{else}}false{{/if}}" {{#if (lookup @root.rollState.blocked id)}}disabled{{/if}} title="{{#if (eq (lookup @root.rollState.blocked id) 'notBonus')}}{{localize 'wildsea.QUICKROLL.notBonus'}}{{else if (lookup @root.rollState.blocked id)}}{{localize 'wildsea.QUICKROLL.fullTrack'}}{{else if (eq type 'temporaryTrack')}}{{localize 'wildsea.QUICKROLL.bonusTemporary'}}{{else}}{{localize 'wildsea.QUICKROLL.bonus'}}{{/if}}">+1d6</button>
+    {{#if (lookup @root.rollState.blocked id)}}<small>{{#if (eq (lookup @root.rollState.blocked id) 'notBonus')}}{{localize "wildsea.QUICKROLL.notBonus"}}{{else}}{{localize "wildsea.QUICKROLL.fullTrack"}}{{/if}}</small>{{/if}}
+    {{/if}}
     {{#if system.stakes includeZero=true}}
     <small class="text-light-transparent">{{stakesText system.stakes}}</small>
     {{/if}}
