@@ -40,6 +40,8 @@
       "next": "Avanti",
       "create": "Crea Navigaselva",
       "incomplete": "Completa tutte le scelte e i budget richiesti prima di creare il personaggio.",
+      "createFailed": "Non è stato possibile creare il personaggio. Vedi la console (F12) per i dettagli.",
+      "sheetFailed": "Il personaggio è stato creato, ma non è stato possibile aprirne la scheda. Vedi la console (F12).",
       "increase": "Aumenta",
       "decrease": "Diminuisci"
     },

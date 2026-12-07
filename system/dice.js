@@ -170,11 +170,15 @@ export const rollPool = async (dicePool) => {
 // the attached roll (so Dice So Nice! can animate it) and the dice sound.
 // `extra` adds fields such as flavor or flags.
 export const postRollCard = async (roll, outcome, speaker, extra = {}) =>
-  ChatMessage.create({
-    author: game.user.id,
-    speaker,
-    content: await renderTemplate('systems/wildsea/templates/chat/roll.hbs', outcome),
-    rolls: [roll],
-    sound: CONFIG.sounds.dice,
-    ...extra,
-  })
+  ChatMessage.create(
+    {
+      author: game.user.id,
+      speaker,
+      content: await renderTemplate('systems/wildsea/templates/chat/roll.hbs', outcome),
+      rolls: [roll],
+      sound: CONFIG.sounds.dice,
+      ...extra,
+    },
+    // unlike Roll#toMessage, create() ignores the mode picked in the chat
+    { messageMode: game.settings.get('core', 'messageMode') },
+  )

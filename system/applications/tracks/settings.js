@@ -1,4 +1,7 @@
 export const registerWildseaTrackSettings = () => {
+  // shortcut: a world setting reaches every client, so secret tracks are only
+  // hidden by the templates (a player can read them from the console); move
+  // them to GM-only storage if a table needs them truly secret.
   game.settings.register('wildsea', 'activeTracks', {
     name: 'Active Tracks',
     scope: 'world',

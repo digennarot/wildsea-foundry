@@ -1,14 +1,23 @@
 import { renderDialog } from '../../dialog.js'
 import { clamp, markTrack } from '../../helpers.js'
 import { WILDSEA } from '../../config.js'
+import { parseGroups } from './track.js'
 
 // Boxes of a track written as groups, such as "3,2" or "3|2"
-const trackMax = (groups) =>
-  groups.split(/[,\|]/).reduce((total, group) => total + (parseInt(group) || 0), 0)
+const trackMax = (groups) => parseGroups(groups).reduce((total, group) => total + group, 0)
+
+const validTrack = (label, groups) => {
+  const max = trackMax(groups)
+  if (String(label ?? '').trim() && max > 0) return max
+  ui.notifications.warn(game.i18n.localize('wildsea.TRACKS.requiredFields'))
+  return 0
+}
 
 export class WildseaTrackDatabase extends Collection {
   // Changes run one after another: each one reads the list the previous one
   // saved, so two quick clicks cannot overwrite each other.
+  // shortcut: the queue is per browser, so two GMs changing tracks at the
+  // same moment can overwrite each other; upgrade if a table runs two GMs.
   queue = Promise.resolve()
 
   getTrackData() {
@@ -50,10 +59,8 @@ export class WildseaTrackDatabase extends Collection {
 
   addTrack(data = {}) {
     const { label, groups } = data
-    if (label.trim() === '' || groups === '')
-      return ui.notifications.warn(
-        game.i18n.localize('wildsea.TRACKS.requiredFields'),
-      )
+    const max = validTrack(label, groups)
+    if (!max) return
 
     return this.edit((tracks) => {
       const newTrack = {
@@ -61,7 +68,7 @@ export class WildseaTrackDatabase extends Collection {
         ...data,
         value: 0,
         burn: 0,
-        max: trackMax(groups),
+        max,
       }
       tracks[newTrack.id] = newTrack
       return tracks
@@ -70,14 +77,11 @@ export class WildseaTrackDatabase extends Collection {
 
   updateTrack(id, data = {}) {
     const { label, groups } = data
-    if (label.trim() === '' || groups === '')
-      return ui.notifications.warn(
-        game.i18n.localize('wildsea.TRACKS.requiredFields'),
-      )
+    const max = validTrack(label, groups)
+    if (!max) return
 
     return this.edit((tracks) => {
       if (!tracks[id]) return null
-      const max = trackMax(groups)
       tracks[id] = {
         ...tracks[id],
         ...data,

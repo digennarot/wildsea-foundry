@@ -1,5 +1,22 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
+## Unreleased
+
+- Fix: restore shared template loading so character sheets open and the character generator can finish
+- Fix: the character generator closes once the character is created, so a sheet that fails to open can no longer lead to duplicate characters; a failed creation now shows an error
+- Fix: tracks typed in journals or the panel are limited to 12 groups of 30 boxes, so a stray `@Track[100000000]` can no longer freeze the page
+- Roll cards: after the roll, only the Firefly can lower a cut below the one the roll was declared with
+- Faster character sheets (items are enriched together) and character generator (compendium tags are found once)
+- Cleanup: removed the roll engine wrapper, a duplicate track refresh, unused config and an unused token image
+- Tests now run on every push and pull request; new tests cover the forged-card checks of naval attacks and focus requests, the creation flow and the cut rule
+- Documented the build steps for styles and compendiums, and the limits of secret tracks
+- Fix: a ship rating rolled from its dialog (or for a naval attack) now marks a box on a conflict or disaster, like the sheet's quick roll
+- Fix: applying naval damage no longer overwrites a box marked while its dialog was open
+- Fix: a ship rating with no boxes is no longer marked as if it had six
+- Fix: the dice pool window posts under the user's character, not the selected token
+- Fix: a click on Create while the character generator closes no longer makes a second character
+- Cleanup: one shared "track is full" check, the dice tray posts through the shared roll card, `game.i18n.format` replaced by `localize` (V14), unused dice pool methods removed
+
 ## v0.2.34
 
 - Sheet rolls: temporary tracks labelled Bonus can be used for advantage and lose a box when rolled; full tracks, injuries, projects and creations are unavailable as dice sources, as are used resources

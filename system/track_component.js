@@ -1,4 +1,4 @@
-import { markTrack, withDefaultTrackMax } from './helpers.js'
+import { isFull, markTrack, withDefaultTrackMax } from './helpers.js'
 
 const queues = new WeakMap()
 const ADVERSARIES = ['hazard', 'raider']
@@ -7,10 +7,6 @@ const ADVERSARIES = ['hazard', 'raider']
 // track (mires, reputations) and item tracks. Sheets and chat cards go
 // through here so a track is never changed in two places.
 export class TrackComponent {
-  static isFull(track) {
-    return track?.max > 0 && track.value >= track.max
-  }
-
   // The track of an item as it is played: hazard and raider aspects ship
   // without one and are played as short tracks.
   static itemTrack(actor, item) {
@@ -44,7 +40,7 @@ export class TrackComponent {
   static targets(actor) {
     const groups = {}
     const add = (group, itemType, id, label, track) => {
-      if (!(track?.max > 0) || this.isFull(track)) return
+      if (!(track?.max > 0) || isFull(track)) return
       ;(groups[group] ??= []).push({ ref: `${itemType}:${id}`, label })
     }
     for (const item of actor.items.values()) {
@@ -75,7 +71,7 @@ const apply = async (actor, itemType, itemId, change, burn) => {
   if (itemType === 'rating') {
     const track = actor.system.ratings?.[itemId]
     if (!track) return false
-    const marked = markTrack({ ...track, max: track.max || 6 }, change, burn)
+    const marked = markTrack(track, change, burn)
     if (!changed(track, marked)) return false
     await actor.update({ [`system.ratings.${itemId}`]: marked })
     return true

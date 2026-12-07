@@ -8,9 +8,6 @@ export default class WildseaPlayerSheet extends WildseaActorSheet {
       editPlayerItem: function (_event, target) {
         return this.actor.items.get(target.dataset.itemId)?.sheet.render({ force: true })
       },
-      editPlayerSlimItem: function (_event, target) {
-        return this.editSlimItem(target.dataset.itemId, target.dataset.itemType)
-      },
     },
   }
 
@@ -55,7 +52,7 @@ export default class WildseaPlayerSheet extends WildseaActorSheet {
   aspectLimitReached() {
     if (this.actor.itemTypes.aspect.length < WILDSEA.aspectMax) return false
     ui.notifications.warn(
-      game.i18n.format('wildsea.aspectLimit', { max: WILDSEA.aspectMax }),
+      game.i18n.localize('wildsea.aspectLimit', { max: WILDSEA.aspectMax }),
     )
     return !game.user.isGM
   }

@@ -84,7 +84,7 @@ test('a full suggestion works on a draft whose budget is a getter, as in the rea
     }
   }
   const saved = globalThis.game
-  globalThis.game = { i18n: { format: (key) => key } }
+  globalThis.game = { i18n: { localize: (key) => key } }
   const option = (id) => ({ uuid: `Compendium.wildsea.x.Item.${id}`, name: id, synergyTags: [] })
   const many = (prefix) => Array.from({ length: 10 }, (_, i) => option(`${prefix}${i}`))
   const registry = {

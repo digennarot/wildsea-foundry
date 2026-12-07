@@ -38,6 +38,7 @@ export class WildseaFocusPanel extends HandlebarsApplicationMixin(
         actions.push({ id: actor.id, name: actor.name })
     }
 
-    return { ...context, holder, isGM, actions }
+    const canClear = isGM && Boolean(holder.name)
+    return { ...context, holder, isGM, canClear, actions }
   }
 }

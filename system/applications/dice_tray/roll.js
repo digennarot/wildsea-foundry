@@ -1,5 +1,5 @@
-import { isDesperate, rollPool } from '../../dice.js'
-import { clamp, renderTemplate } from '../../helpers.js'
+import { isDesperate, postRollCard, rollPool } from '../../dice.js'
+import { clamp } from '../../helpers.js'
 
 // Roll types that have their own results table in the rulebook.
 export const CONTEXTS = [
@@ -46,8 +46,8 @@ export const rollTray = async ({
   }
 
   // the same card as every other roll, with this context's results table
-  const content = await renderTemplate(
-    'systems/wildsea/templates/chat/roll.hbs',
+  return postRollCard(
+    roll,
     {
       title: i18n.localize(`${key}.title`),
       displayFormula: `${desperate ? 1 : dice}d6`,
@@ -59,9 +59,6 @@ export const rollTray = async ({
       twist,
       twistText: i18n.localize(`${key}.twist`),
     },
+    ChatMessage.getSpeaker(),
   )
-
-  // Attaching the Roll lets Dice So Nice! animate the real results and
-  // applies the message mode selected in the chat controls.
-  return roll.toMessage({ speaker: ChatMessage.getSpeaker(), content })
 }

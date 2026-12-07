@@ -1,7 +1,10 @@
 import { WILDSEA } from '../config.js'
 import { CREATION_CATALOG, startingRankMax } from '../data/creation-catalog.js'
 import { CharacterDraftModel } from '../data/character-draft.js'
-import { CharacterCreationRegistry } from '../data/character-creation-registry.js'
+import {
+  CharacterCreationRegistry,
+  normalizeText,
+} from '../data/character-creation-registry.js'
 import { SuggestionEngine } from '../data/suggestion-engine.js'
 import { WildsailorComposer } from '../data/wildsailor-composer.js'
 
@@ -203,7 +206,9 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
       ).map((item) => ({
         ...item,
         trackSummary: item.trackMax
-          ? game.i18n.format(t('aspectTrack'), { max: item.trackMax })
+          ? game.i18n.localize('wildsea.GENERATOR.aspectTrack', {
+              max: item.trackMax,
+            })
           : '',
       })),
       resources: mapOptions(
@@ -276,19 +281,14 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
   }
 
   applyFilter() {
-    const normalize = (value = '') =>
-      value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-    const query = normalize(this.filter ?? '').trim()
+    const query = normalizeText(this.filter ?? '').trim()
 
     for (const list of this.element.querySelectorAll('.generator-card-list')) {
       const options = [...list.querySelectorAll('.generator-option')]
       if (!options.length) continue
       let visible = 0
       for (const option of options) {
-        const haystack = normalize(
+        const haystack = normalizeText(
           `${option.dataset.generatorTooltipTitle ?? ''} ${option.dataset.generatorTooltipMeta ?? ''} ${option.dataset.generatorTooltipText ?? ''}`,
         )
         option.hidden = Boolean(query) && !haystack.includes(query)
@@ -408,11 +408,25 @@ export default class WildseaCharacterGenerator extends HandlebarsApplicationMixi
       return
     }
     this.creating = true
+    let actor
     try {
-      await WildsailorComposer.create(this.draft, this.registry)
-      await this.close()
-    } finally {
+      actor = await WildsailorComposer.create(this.draft, this.registry)
+    } catch (error) {
+      console.error('wildsea | Character creation failed', error)
+      ui.notifications.error(t('createFailed'))
       this.creating = false
+      return
+    }
+    // stays set on success: the window keeps its Create button while closing
+
+    // the character exists now: close first, so a sheet that fails to open
+    // cannot leave Create enabled for a second, duplicate character
+    await this.close()
+    try {
+      await actor.sheet.render(true)
+    } catch (error) {
+      console.error('wildsea | The new character sheet failed to open', error)
+      ui.notifications.error(t('sheetFailed'))
     }
   }
 }

@@ -1,5 +1,5 @@
 import { WILDSEA } from './config.js'
-import { markTrack, renderTemplate } from './helpers.js'
+import { isFull, renderTemplate } from './helpers.js'
 import { renderDialog } from './dialog.js'
 import * as Dice from './dice.js'
 import {
@@ -8,12 +8,13 @@ import {
   detectDamageType,
   effectiveImpact,
   isDisabled,
-  isFull,
   isSafeRam,
   marksFor,
+  ratingMarks,
   shipRatingDice,
   weaponKind,
 } from './naval_rules.js'
+import { TrackComponent } from './track_component.js'
 
 // Naval battles: ships attack raiders with their armaments and bites, the
 // Firefly applies the damage from the chat card, raiders strike back at the
@@ -77,7 +78,15 @@ export const rollRating = async (actor, rating, cut) => {
     cut,
   })
 
+  // a base track roll costs its track a box, as the sheet's quick roll does
+  const marks = ratingMarks(outcome.resultText)
+  if (marks)
+    outcome.notes = game.i18n.localize('wildsea.QUICKROLL.ratingMarked', {
+      rating: localize(`wildsea.${rating}`),
+    })
   await Dice.postRollCard(roll, outcome, ChatMessage.getSpeaker({ actor }))
+  if (marks)
+    await TrackComponent.mark(actor, { itemType: 'rating', itemId: rating }, marks)
   return outcome
 }
 
@@ -184,23 +193,25 @@ const partNotes = (part) => {
     .join(' · ')
 }
 
+// Marks through the shared track queue, from the track as it is then (a
+// dialog may have stayed open meanwhile); resolves to the saved track, or
+// null when the part is gone
 const markTarget = async (target, entry, marks, burn) => {
-  const result = markTrack(entry.track, marks, burn)
-  if (entry.kind === 'rating')
-    await target.update({
-      [`system.ratings.${entry.id}.value`]: result.value,
-      [`system.ratings.${entry.id}.burn`]: result.burn,
-    })
-  else
-    await target.items.get(entry.id).update({
-      'system.track.value': result.value,
-      'system.track.burn': result.burn,
-    })
-  return { ...entry.track, ...result }
+  const itemId = entry.id
+  await TrackComponent.mark(target, { itemType: entry.kind, itemId }, marks, burn)
+  const track =
+    entry.kind === 'rating'
+      ? target.system.ratings[itemId]
+      : target.items.get(itemId)?.system.track
+  return track ?? null
 }
 
 const reportDamage = async (target, entry, marks, burn, extra = {}) => {
   const track = await markTarget(target, entry, marks, burn)
+  if (!track) {
+    ui.notifications.warn(localize('wildsea.NAVAL.noTracks'))
+    return null
+  }
   const tracks = damageTracks(target)
 
   return postCard(
@@ -301,10 +312,11 @@ const applyCard = async (message) => {
   const marks =
     data.marks === '' ? entry.marks : Math.max(0, parseInt(data.marks) || 0)
 
-  await reportDamage(target, entry, marks, data.burn, {
+  const card = await reportDamage(target, entry, marks, data.burn, {
     weapon: flags.weapon,
     impact: `wildsea.NAVAL.impact.${impact}`,
   })
+  if (!card) return
   return message.setFlag('wildsea', FLAG, { ...flags, applied: true })
 }
 

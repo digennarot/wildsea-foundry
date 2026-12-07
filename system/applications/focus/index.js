@@ -52,7 +52,7 @@ export const hijackFocus = (actor) => {
   })
 }
 
-const applyHijack = async (message) => {
+export const applyHijack = async (message) => {
   const request = message.getFlag('wildsea', 'focusRequest')
   if (!request || !game.users.activeGM?.isSelf) return
 

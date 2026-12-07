@@ -4,9 +4,9 @@ import {
   ResourceCommitter,
   RollPoolComponent,
   RollPoolValidator,
-  WildseaDiceEngine,
 } from '../system/roll_pool.js'
-import { recut, rollNotes, setupRollCard } from '../system/roll_card.js'
+import { rollPool } from '../system/dice.js'
+import { cutFloor, recut, rollNotes, setupRollCard } from '../system/roll_card.js'
 import { TrackComponent } from '../system/track_component.js'
 
 const actor = () => {
@@ -150,7 +150,8 @@ test('sheet engine uses the existing native roll and cut resolution', async () =
     pool.edge = 'grace'
     pool.skill = { type: 'skills', key: 'brace' }
     pool.cut = 1
-    const [roll, outcome] = await WildseaDiceEngine.roll(pool, actor())
+    const a = actor()
+    const [roll, outcome] = await rollPool(pool.dice(a))
     assert.equal(roll.formula, '3d6dh1kh')
     assert.equal(outcome.resultText, 'conflict')
     assert.equal(outcome.total, 5)
@@ -176,7 +177,7 @@ test('a cut of the whole pool rolls one die, and only a triumph drops to a confl
     const pool = new RollPoolComponent()
     pool.skill = { type: 'skills', key: 'brace' }
     pool.cut = 2
-    const [roll, outcome] = await WildseaDiceEngine.roll(pool, actor())
+    const [roll, outcome] = await rollPool(pool.dice(actor()))
     assert.equal(roll.formula, '1d6kh')
     assert.equal(outcome.resultText, 'conflict')
     assert.equal(outcome.dice.length, 1)
@@ -202,7 +203,12 @@ test('sheet actions select a suggested edge and shift-roll without consuming the
     sheets: { ActorSheetV2: class { async render() {} } },
     handlebars: { renderTemplate: async (_path, data) => JSON.stringify(data) },
   } }
-  globalThis.game = { user: { id: 'user' }, i18n: { localize: (key) => key } }
+  globalThis.game = {
+    user: { id: 'user' },
+    i18n: { localize: (key) => key },
+    // the chat is set to a private GM roll
+    settings: { get: (scope, key) => scope === 'core' && key === 'messageMode' ? 'gm' : undefined },
+  }
   globalThis.CONFIG = { sounds: { dice: 'dice' } }
   globalThis.ui = { notifications: { error: (message) => { throw new Error(message) } } }
   globalThis.Roll = class {
@@ -214,7 +220,7 @@ test('sheet actions select a suggested edge and shift-roll without consuming the
   }
   globalThis.ChatMessage = {
     getSpeaker: ({ actor: speaker }) => ({ actor: speaker }),
-    create: async (data) => { messages.push(data) },
+    create: async (data, options) => { messages.push({ ...data, options }) },
   }
   try {
     const { default: Sheet } = await import('../system/sheets/actor.js')
@@ -227,6 +233,8 @@ test('sheet actions select a suggested edge and shift-roll without consuming the
     await sheet.pickRollSkill({ shiftKey: true }, target)
     assert.equal(messages.length, 1)
     assert.equal(messages[0].rolls[0].formula, '3d6kh')
+    // a sheet roll keeps the privacy picked in the chat
+    assert.deepEqual(messages[0].options, { messageMode: 'gm' })
     assert.deepEqual(sheet.rollPool.resources, ['r'])
     assert.equal(sheet.actor.updates, undefined)
     await sheet.executeSheetRoll(sheet.rollPool)
@@ -244,7 +252,12 @@ test('player edit actions open embedded items and save narrative entries', async
     applications: {
       api: {
         HandlebarsApplicationMixin: (Base) => Base,
-        DialogV2: { wait: async ({ buttons }) => buttons[0].callback(null, { form: { text: { value: ' Updated drive ' } } }) },
+        DialogV2: {
+          wait: async ({ buttons }) => {
+            whileOpen?.()
+            return buttons[0].callback(null, { form: { text: { value: ' Updated drive ' } } })
+          },
+        },
       },
       sheets: { ActorSheetV2: class {} },
       handlebars: { renderTemplate: async () => '' },
@@ -252,6 +265,7 @@ test('player edit actions open embedded items and save narrative entries', async
     utils: { deepClone: structuredClone },
   }
   globalThis.game = { i18n: { localize: (key) => key } }
+  let whileOpen
   try {
     const { default: Sheet } = await import('../system/sheets/player.js')
     const sheet = new Sheet()
@@ -275,16 +289,23 @@ test('player edit actions open embedded items and save narrative entries', async
     let update
     sheet.actor = {
       items: new Map([['aspect', { sheet: { render: (options) => { rendered = options } } }]]),
-      system: { drives: [{ id: 'drive', text: 'Old drive' }] },
+      system: { drives: [{ id: 'drive', text: 'Old drive', track: { value: 0, max: 2 } }] },
       update: (data) => { update = data },
+    }
+    // a box marked (by a roll card, say) while the edit dialog is open
+    whileOpen = () => {
+      sheet.actor.system.drives = [{ id: 'drive', text: 'Old drive', track: { value: 1, max: 2 } }]
     }
 
     await Sheet.DEFAULT_OPTIONS.actions.editPlayerItem.call(sheet, null, { dataset: { itemId: 'aspect' } })
     assert.deepEqual(rendered, { force: true })
-    await Sheet.DEFAULT_OPTIONS.actions.editPlayerSlimItem.call(sheet, null, {
+    // shared by every actor sheet: Foundry merges the parent's actions
+    await Object.getPrototypeOf(Sheet).DEFAULT_OPTIONS.actions.editPlayerSlimItem.call(sheet, null, {
       dataset: { itemId: 'drive', itemType: 'drives' },
     })
-    assert.deepEqual(update, { 'system.drives': [{ id: 'drive', text: 'Updated drive' }] })
+    assert.deepEqual(update, {
+      'system.drives': [{ id: 'drive', text: 'Updated drive', track: { value: 1, max: 2 } }],
+    })
     assert.equal(sheet.actor.system.drives[0].text, 'Old drive')
   } finally {
     Object.assign(globalThis, saved)
@@ -443,6 +464,27 @@ test('a card read again with another cut recomputes its dice, result and twist',
       'Spines · Cut',
     )
     assert.equal(rollNotes({ parts: ['Spines'], atRisk: true }, 'conflict'), 'Spines')
+  } finally {
+    globalThis.game = saved
+  }
+})
+
+test('after the roll only the Firefly may lower the cut below the declared one', () => {
+  const saved = globalThis.game
+  const flags = {
+    declaredCut: 2,
+    outcome: { rolled: [6, 5, 5, 4], dicePool: { cut: 2, mireCut: 1 } },
+  }
+  try {
+    globalThis.game = { user: { isGM: false }, i18n: { localize: () => 'Cut' } }
+    assert.equal(cutFloor(flags), 2)
+    assert.equal(recut(flags.outcome, 0, cutFloor(flags)).dicePool.cut, 2)
+    assert.equal(recut(flags.outcome, 3, cutFloor(flags)).dicePool.cut, 3)
+    globalThis.game.user.isGM = true
+    assert.equal(cutFloor(flags), 1)
+    assert.equal(recut(flags.outcome, 0, cutFloor(flags)).dicePool.cut, 1)
+    // cards made before the declared cut was kept
+    assert.equal(cutFloor({ outcome: flags.outcome }), 1)
   } finally {
     globalThis.game = saved
   }

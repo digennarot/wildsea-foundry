@@ -56,6 +56,7 @@ Hooks.once('init', () => {
   setupCinema()
   setupNaval()
   setupRollCard()
+  loadHandlebarsPartials()
   loadHandlebarsHelpers()
   setupEnrichers()
 

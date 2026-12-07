@@ -1,5 +1,5 @@
 // Data models of the ship combat actor and item types: core's schemas on
-// Foundry's TypeDataModel, as the Wildsea system has no data models of its own
+// Foundry's TypeDataModel
 
 const {
   NpcShipSchemaMixin,

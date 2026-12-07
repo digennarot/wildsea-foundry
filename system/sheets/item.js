@@ -25,7 +25,6 @@ export default class WildseaItemSheet extends HandlebarsApplicationMixin(
       system: this.item.system,
       config: WILDSEA,
       enrichedDetails: await enrich(this.item.system.details),
-      effects: this.item.effects,
     })
   }
 }

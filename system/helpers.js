@@ -48,6 +48,8 @@ export const moveNextTo = (list, id, { beforeId, afterId } = {}) => {
   return items
 }
 
+export const isFull = (track) => track?.max > 0 && track.value >= track.max
+
 // Marks (change > 0) or clears (change < 0) boxes of a track. Burning also
 // marks the box; un-burning clears it unless marks remain above the burns.
 export const markTrack = ({ value = 0, burn = 0, max = 0 }, change, isBurn) => {

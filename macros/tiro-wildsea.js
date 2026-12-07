@@ -47,7 +47,7 @@ const choice = await foundry.applications.api.DialogV2.wait({
   buttons: [
     {
       action: 'roll',
-      label: i18n.format('wildsea.TRAY.roll', { dice: 'N' }),
+      label: i18n.localize('wildsea.TRAY.roll', { dice: 'N' }),
       icon: 'fa-solid fa-dice',
       default: true,
       callback: (_event, button) => {

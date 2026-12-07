@@ -1,6 +1,6 @@
 // World migrations, run once by the GM in order of version
 export const runMigrations = async () => {
-  if (!game.user.isGM) return
+  if (!game.users.activeGM?.isSelf) return
 
   const current = game.settings.get('wildsea', 'systemMigrationVersion')
   for (const [version, step] of STEPS) {

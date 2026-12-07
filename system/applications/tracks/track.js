@@ -1,3 +1,15 @@
+// A track in a journal or in the panel is typed text: without a limit one
+// stray "@Track[100000000]" would ask the browser for millions of boxes
+const MAX_GROUP = 30
+const MAX_GROUPS = 12
+
+// "3,2" or "3|2" as a list of box counts, each within the limits above
+export const parseGroups = (groups = '') =>
+  String(groups)
+    .split(/[,\|]/)
+    .slice(0, MAX_GROUPS)
+    .map((group) => Math.min(MAX_GROUP, Math.max(0, parseInt(group) || 0)))
+
 export default class WildseaTrack {
   constructor(data = {}) {
     this.id = data.id
@@ -5,9 +17,7 @@ export default class WildseaTrack {
     this.value = data.value
     this.burn = data.burn
     this.visibility = data.visibility
-    this.slotGroups = data.groups
-      .split(/[,\|]/)
-      .map((group) => parseInt(group) || 0)
+    this.slotGroups = parseGroups(data.groups)
   }
 
   render() {

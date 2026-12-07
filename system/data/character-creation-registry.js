@@ -50,6 +50,7 @@ export class CharacterCreationRegistry {
     this.resources = new Map()
     this.drives = new Map()
     this.backgroundLinks = new Map()
+    this.tagCache = new WeakMap()
     this.loaded = false
     this.loading = null
   }
@@ -167,7 +168,9 @@ export class CharacterCreationRegistry {
         id: item.id,
         name: item.name,
         type: item.system.type ?? '',
-        typeLabel: game.i18n.localize(`wildsea.${item.system.type}`),
+        typeLabel: item.system.type
+          ? game.i18n.localize(`wildsea.${item.system.type}`)
+          : '',
         tags: item.system.tags ?? '',
         trackMax: item.system.track?.max ?? 0,
         description: preview(plainText(item.system.details)),
@@ -214,7 +217,13 @@ export class CharacterCreationRegistry {
     )
   }
 
+  // one search per item: the options are rebuilt on every click of the wizard
   tagsFor(item) {
+    if (!this.tagCache.has(item)) this.tagCache.set(item, this.findTags(item))
+    return this.tagCache.get(item)
+  }
+
+  findTags(item) {
     const text = normalizeText(
       `${item.name} ${item.system.type ?? ''} ${plainText(item.system.details)}`,
     )
@@ -253,7 +262,7 @@ export class CharacterCreationRegistry {
   }
 }
 
-const normalizeText = (value) =>
+export const normalizeText = (value = '') =>
   value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

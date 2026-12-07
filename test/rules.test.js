@@ -2,6 +2,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cardDice, dieFace, isDesperate, readPool } from '../system/dice.js'
+import WildseaTrack, { parseGroups } from '../system/applications/tracks/track.js'
+
+test('a typed track never asks for millions of boxes', () => {
+  assert.deepEqual(parseGroups('3,2'), [3, 2])
+  assert.deepEqual(parseGroups('3|2'), [3, 2])
+  assert.deepEqual(parseGroups('100000000'), [30])
+  assert.deepEqual(parseGroups('x,-4,5'), [0, 0, 5])
+  assert.equal(parseGroups('9,'.repeat(1000)).length, 12)
+  const boxes = new WildseaTrack({ groups: '999999999,999999999' }).render()
+  assert.equal((boxes.match(/class="slot/g) || []).length, 60)
+})
 
 test('cardDice: the die that counts first, cut dice last, doubles marked', () => {
   const rolled = [2, 6, 5, 5]

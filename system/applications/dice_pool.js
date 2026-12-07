@@ -34,8 +34,9 @@ export default class WildseaDicePool extends HandlebarsApplicationMixin(
       closeOnSubmit: false,
     },
     actions: {
-      roll: function () {
-        this.doRoll({ ...this.dicePool })
+      roll: async function () {
+        if (!this.actor) return this.close()
+        await this.doRoll({ ...this.dicePool })
         this.dicePool = { ...blankPool }
         return this.close()
       },
@@ -102,21 +103,10 @@ export default class WildseaDicePool extends HandlebarsApplicationMixin(
     dicePool.advantageDice = parseInt(dicePool.advantage)
 
     const [roll, outcome] = await Dice.rollPool(dicePool)
-    await Dice.postRollCard(roll, outcome, ChatMessage.getSpeaker())
-  }
-
-  async setEdge(edge) {
-    this.dicePool.edge = edge
-    return this.render({ force: true })
-  }
-
-  async setSkill(skill) {
-    this.dicePool.skillLanguage = `skills.${skill}`
-    return this.render({ force: true })
-  }
-
-  async setLanguage(language) {
-    this.dicePool.skillLanguage = `languages.${language}`
-    return this.render({ force: true })
+    await Dice.postRollCard(
+      roll,
+      outcome,
+      ChatMessage.getSpeaker({ actor: this.actor }),
+    )
   }
 }

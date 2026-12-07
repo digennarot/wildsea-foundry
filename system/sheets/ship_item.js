@@ -29,14 +29,6 @@ export default class WildseaShipItemSheet extends WildseaItemSheet {
           ),
         })
       },
-      editEffect: function (_event, target) {
-        this.item.effects
-          .get(target.dataset.effectId)
-          ?.sheet.render({ force: true })
-      },
-      deleteEffect: function (_event, target) {
-        return this.item.effects.get(target.dataset.effectId)?.delete()
-      },
     },
   }
 

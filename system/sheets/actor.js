@@ -7,14 +7,13 @@ import {
   renderTemplate,
 } from '../helpers.js'
 import { renderDialog } from '../dialog.js'
-import { postRollCard } from '../dice.js'
+import { postRollCard, rollPool } from '../dice.js'
 import { ratingMarks } from '../naval_rules.js'
 import SortableJS from '../lib/sortable.complete.esm.js'
 import {
   ResourceCommitter,
   RollPoolComponent,
   RollPoolValidator,
-  WildseaDiceEngine,
 } from '../roll_pool.js'
 import { rollNotes, sheetRollFlags } from '../roll_card.js'
 import { TrackComponent } from '../track_component.js'
@@ -123,6 +122,9 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
       collapse: function (_event, target) {
         return this.toggleCollapsed(target.closest('.item').dataset.itemId)
       },
+      editPlayerSlimItem: function (_event, target) {
+        return this.editSlimItem(target.dataset.itemId, target.dataset.itemType)
+      },
     },
   }
 
@@ -186,7 +188,7 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
       const names = [...pool.aspects, ...pool.resources].map(
         (id) => this.actor.items.get(id).name,
       )
-      const [roll, outcome] = await WildseaDiceEngine.roll(pool, this.actor)
+      const [roll, outcome] = await rollPool(pool.dice(this.actor))
       const spent = await ResourceCommitter.commit(this.actor, pool)
       rolled = true
       if (source === this.rollPool) this._rollPool = new RollPoolComponent()
@@ -194,11 +196,11 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
       const parts = [
         ...names,
         ...spent.map((name) =>
-          game.i18n.format('wildsea.QUICKROLL.boxMarked', { name }),
+          game.i18n.localize('wildsea.QUICKROLL.boxMarked', { name }),
         ),
         ...(marks
           ? [
-              game.i18n.format('wildsea.QUICKROLL.ratingMarked', {
+              game.i18n.localize('wildsea.QUICKROLL.ratingMarked', {
                 rating: game.i18n.localize(`wildsea.${pool.rating}`),
               }),
             ]
@@ -241,10 +243,14 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     const context = await super._prepareContext(options)
     const actor = this.actor
 
-    const enriched = {}
-    for (const item of actor.items)
-      enriched[item.id] = await enrich(item.system.details)
-
+    const enriched = Object.fromEntries(
+      await Promise.all(
+        Array.from(actor.items, async (item) => [
+          item.id,
+          await enrich(item.system.details),
+        ]),
+      ),
+    )
     return Object.assign(context, {
       actor,
       // a copy: sheets add their sorted lists without touching the actor
@@ -393,6 +399,16 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     return foundry.utils.deepClone(this.actor.system[itemType] ?? [])
   }
 
+  // Saves a slim list changed by `change` (null: nothing to save). Queued with
+  // the track marks, and the list is read when its turn comes, so a mark made
+  // meanwhile (by a click or a roll card) is kept.
+  updateSlimList(itemType, change) {
+    return TrackComponent.serialize(this.actor, () => {
+      const items = change(this.slimList(itemType))
+      if (items) return this.actor.update({ [`system.${itemType}`]: items })
+    })
+  }
+
   async addSlimItem(itemType, itemSubtype = null) {
     const data = await renderDialog(
       game.i18n.localize('wildsea.newSlim', {
@@ -412,14 +428,11 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     }
     if (itemSubtype) slim.subtype = itemSubtype
 
-    return this.actor.update({
-      [`system.${itemType}`]: [...this.slimList(itemType), slim],
-    })
+    return this.updateSlimList(itemType, (items) => [...items, slim])
   }
 
   async editSlimItem(itemId, itemType) {
-    const items = this.slimList(itemType)
-    const item = items.find((i) => i.id === itemId)
+    const item = this.slimList(itemType).find((i) => i.id === itemId)
     if (!item) return
 
     const data = await renderDialog(
@@ -431,16 +444,19 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
     )
     if (data.cancelled || !data.text) return
 
-    item.text = data.text
-    return this.actor.update({ [`system.${itemType}`]: items })
+    // the list as it is now: the dialog may have stayed open for a while
+    return this.updateSlimList(itemType, (items) => {
+      const entry = items.find((i) => i.id === itemId)
+      if (!entry) return null
+      entry.text = data.text
+      return items
+    })
   }
 
   async removeSlimItem(itemId, itemType) {
-    return this.actor.update({
-      [`system.${itemType}`]: this.slimList(itemType).filter(
-        (i) => i.id !== itemId,
-      ),
-    })
+    return this.updateSlimList(itemType, (items) =>
+      items.filter((i) => i.id !== itemId),
+    )
   }
 
   async sendSlimToChat(itemId, itemType) {
@@ -479,8 +495,9 @@ export default class WildseaActorSheet extends HandlebarsApplicationMixin(
   }
 
   moveSlimItem(id, itemType, neighbours) {
-    const items = moveNextTo(this.slimList(itemType), id, neighbours)
-    if (items) return this.actor.update({ [`system.${itemType}`]: items })
+    return this.updateSlimList(itemType, (items) =>
+      moveNextTo(items, id, neighbours),
+    )
   }
 
   /**

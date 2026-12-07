@@ -24,7 +24,7 @@ export default class WildseaActor extends Actor {
         const rating = this.system.ratings[ratingMod.rating]
         if (!rating) continue
 
-        rating.max = clamp(rating.max + (parseInt(ratingMod.value) || 0), 8)
+        rating.max = clamp(rating.max + Number(ratingMod.value), 8)
       }
     }
   }
@@ -37,7 +37,8 @@ export default class WildseaActor extends Actor {
         actorLink: true,
         disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY,
       }
-      return this.updateSource({ prototypeToken })
+      this.updateSource({ prototypeToken })
     }
   }
 }
+

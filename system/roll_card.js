@@ -29,18 +29,22 @@ export const sheetRollFlags = (actor, pool, outcome, notes) => ({
   notes,
   resources: [...pool.resources],
   adjustable: !pool.rating && !outcome.desperate && outcome.rolled.length > 1,
-  minimumCut: outcome.dicePool.mireCut ?? 0,
+  // cuts are declared before the roll: after it, only the Firefly may lower
+  // the cut below the one declared
+  declaredCut: outcome.dicePool.cut ?? 0,
   marked: [],
 })
 
+// the lowest cut the current user may give a card
+export const cutFloor = (flags) =>
+  game.user.isGM || flags.declaredCut === undefined
+    ? (flags.outcome.dicePool.mireCut ?? 0)
+    : flags.declaredCut
+
 /** The card of a roll read again with another cut (never all the dice). */
-export const recut = (outcome, cut) => {
+export const recut = (outcome, cut, floor = outcome.dicePool.mireCut ?? 0) => {
   const { rolled } = outcome
-  const next = clamp(
-    Math.trunc(cut) || 0,
-    rolled.length - 1,
-    outcome.dicePool.mireCut ?? 0,
-  )
+  const next = clamp(Math.trunc(cut) || 0, rolled.length - 1, floor)
   const { cutIndexes, highest, twist, topIndex, outcome: result } = readPool(
     rolled,
     next,
@@ -63,7 +67,7 @@ const controls = (flags, actor) => {
   return {
     cut: flags.adjustable && {
       value: cut,
-      canLess: cut > 0,
+      canLess: cut > cutFloor(flags),
       canMore: cut < flags.outcome.rolled.length - 1,
     },
     disaster: flags.outcome.resultText === 'disaster',
@@ -81,7 +85,11 @@ const controls = (flags, actor) => {
 }
 
 const reread = async (message, flags, change) => {
-  const outcome = recut(flags.outcome, flags.outcome.dicePool.cut + change)
+  const outcome = recut(
+    flags.outcome,
+    flags.outcome.dicePool.cut + change,
+    cutFloor(flags),
+  )
   outcome.notes = rollNotes(flags.notes, outcome.resultText)
   await message.update({
     content: await renderTemplate(CARD, outcome),

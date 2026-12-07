@@ -23,7 +23,7 @@ The system requires the [Storyteller's Cinema](https://foundryvtt.com/packages/s
 - **Sheets** for players, ships, adversaries, and items (aspects, resources, ship designs and fittings)
 - **Wildsailor Builder**: a guided character-creation wizard with compendium-backed choices, live Novice/Wildsailor budgets, and character suggestions. When a background provides too few resources, drives, or mires, additional choices are offered from the corresponding compendium.
 - **Dice pool roller** with expandable dice tooltips in chat
-- **UI tracks panel**: shared tracks for the whole table, with a configurable position
+- **UI tracks panel**: shared tracks for the whole table, with a configurable position. Secret tracks are hidden from the players' screens, but the tracks are stored in one world setting that every client receives, so a determined player can read them in the browser console. Two GMs changing tracks at the same moment can overwrite each other
 - **Compendiums**: character aspects, ship aspects, a Quick Reference rules journal, and an Italian-only hazards compendium ("Hazards", shown as "Pericoli" with Babele) with ready-to-use hazard actors, plus an Italian-only cargo compendium ("Cargo", shown as "Carichi") and an Italian-only factions compendium ("Factions", shown as "Fazioni"), both of which can be dropped on a ship sheet to fill Cargo & Passengers and Reputation
 - **Ship ratings** that pick up modifiers from designs and fittings
 - **Naval battles**: raider ship actors damaged on their ratings or on tracks for their parts (with resistances and weaknesses), attacks with armaments and rams from the ship sheet, and damage applied by the GM from the chat card, following the rulebook's "Battaglia Navale" options
@@ -56,9 +56,11 @@ roll (no dice, or a cut that would remove every die) the character rolls 1d6
 and a triumph counts as a conflict.
 
 The card of a sheet roll gives its owner (and the Firefly) actions after the
-roll: add or remove a cut and read the same dice again (the result and twist
-are recomputed), mark resources used, and mark a box of an aspect, temporary
-track, mire, ship rating or raider part, with a button to undo it.
+roll: add a cut and read the same dice again (the result and twist are
+recomputed), mark resources used, and mark a box of an aspect, temporary
+track, mire, ship rating or raider part, with a button to undo it. Cuts are
+declared before the roll, so only the Firefly can lower a cut below the one
+the roll was made with.
 
 ### Editing a character
 
@@ -76,10 +78,10 @@ decisions are handled manually.
 
 You can embed these in any journal or rich-text field:
 
-| Syntax | Result |
-| --- | --- |
-| `@Track[3,2]{Hull Breach}` | An inline track with slot groups of 3 and 2, labelled "Hull Breach" |
-| `@DisplayItem[<uuid>]{Name}` | A link to an item that displays it in chat |
+| Syntax                       | Result                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| `@Track[3,2]{Hull Breach}`   | An inline track with slot groups of 3 and 2, labelled "Hull Breach" (at most 12 groups of 30 boxes) |
+| `@DisplayItem[<uuid>]{Name}` | A link to an item that displays it in chat                                                          |
 
 ### Ship combat module (optional)
 
@@ -99,9 +101,21 @@ The system loads straight from the repository, so there's no build step. Clone i
 git clone https://github.com/digennarot/wildsea-foundry.git wildsea
 ```
 
-Styles are written in LESS (`styles/*.less`). Recompile them to `styles/wildsea.css` after making changes.
+Styles are written in LESS (`styles/*.less`) and Foundry loads the compiled `styles/wildsea.css`. Recompile it after changing a `.less` file:
 
-The dice and naval rules have tests that run without Foundry (Node 22 or newer): `node --test test/`. The data model tests load the field classes of a local Foundry install (`FOUNDRY_APP` = its `resources/app` folder, found automatically in the default Windows location) and are skipped without one. The release check runs on a machine without Foundry, so its green result does not include these data model tests: run them locally before a release.
+```sh
+npx less styles/wildsea.less styles/wildsea.css
+```
+
+The compiled file currently lists some rules in a different order than the sources (it differs by more than formatting), so check the sheets and the character generator by eye after recompiling.
+
+The compendiums are stored twice: the JSON sources in `src/packs/<name>` and the LevelDB packs Foundry reads in `packs/<name>`. Edit the JSON, then compile each changed pack with Foundry's CLI:
+
+```sh
+npx @foundryvtt/foundryvtt-cli package pack -n backgrounds --in src/packs/backgrounds --out packs
+```
+
+The dice and naval rules have tests that run without Foundry (Node 22 or newer): `node --test test/`. These run on every push and pull request. The data model tests and the character-creation flow test load the field classes of a local Foundry install (`FOUNDRY_APP` = its `resources/app` folder, found automatically in the default Windows location) and are skipped without one. The CI machine has no Foundry, so its green result does not include them: run them locally before a release.
 
 ### Releasing
 
@@ -121,4 +135,4 @@ The dice and naval rules have tests that run without Foundry (Node 22 or newer):
 
 ## License
 
-The source code (JavaScript, Handlebars, LESS) is MIT licensed. Icons come from [Game-Icons.net](https://game-icons.net/) (CC-BY 3.0), and fonts come from Google Fonts (SIL OFL). *The Wildsea* is © 2022 Felix Isaacs. This is an unofficial fan project and isn't affiliated with the publisher. See [LICENSE](LICENSE) for details.
+The source code (JavaScript, Handlebars, LESS) is MIT licensed. Icons come from [Game-Icons.net](https://game-icons.net/) (CC-BY 3.0), and fonts come from Google Fonts (SIL OFL). _The Wildsea_ is © 2022 Felix Isaacs. This is an unofficial fan project and isn't affiliated with the publisher. See [LICENSE](LICENSE) for details.

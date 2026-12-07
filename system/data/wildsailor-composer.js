@@ -35,7 +35,7 @@ export class WildsailorComposer {
       Object.fromEntries(keys.map((key) => [key, values[key] ?? 0]))
     const items = [...aspects, ...resources].map(embeddedSource)
 
-    const actor = await Actor.create({
+    return Actor.create({
       name: draft.name.trim(),
       type: 'player',
       system: {
@@ -51,8 +51,6 @@ export class WildsailorComposer {
       },
       items,
     })
-    await actor.sheet.render(true)
-    return actor
   }
 }
 

@@ -11,10 +11,4 @@ export const setup = () => {
   mountPanel('wildsea-tracks-panel', () => game.wildsea.trackPanel)
 
   Handlebars.registerHelper('renderTrack', (track) => track.render())
-
-  Hooks.on('createSetting', (setting) => {
-    if (setting.key === 'wildsea.activeTracks') {
-      game.wildsea.trackDatabase.refresh()
-    }
-  })
 }

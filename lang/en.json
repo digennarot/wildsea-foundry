@@ -40,6 +40,8 @@
       "next": "Next",
       "create": "Create Wildsailor",
       "incomplete": "Complete every required choice and budget before creating the character.",
+      "createFailed": "The character could not be created. See the console (F12) for details.",
+      "sheetFailed": "The character was created, but its sheet could not be opened. See the console (F12).",
       "increase": "Increase",
       "decrease": "Decrease"
     },

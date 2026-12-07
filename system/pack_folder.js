@@ -4,7 +4,7 @@
 const DEFAULT_NAMES = ['The Wildsea', 'Selvapelago']
 
 export const localizePackFolder = async () => {
-  if (!game.user.isGM) return
+  if (!game.users.activeGM?.isSelf) return
 
   const folder = game.packs.get('wildsea.ship_aspects')?.folder
   const name = game.i18n.localize('wildsea.packFolder')

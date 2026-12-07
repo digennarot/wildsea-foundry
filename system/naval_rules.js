@@ -1,5 +1,5 @@
 import { WILDSEA } from './config.js'
-import { bySort, clamp } from './helpers.js'
+import { bySort, clamp, isFull } from './helpers.js'
 
 // Rules of naval battles, kept free of Foundry documents so they can be
 // tested on their own. Rulebook: ch.10 "Battaglia Navale", impact p.43,
@@ -94,8 +94,6 @@ export const weaponKind = (item) => {
 // A weapon made to ram without harming the ship's own hull
 export const isSafeRam = (item) =>
   WILDSEA.safeRamPattern.test(plainText(item?.system?.details))
-
-export const isFull = (track) => track.max > 0 && track.value >= track.max
 
 // Every track the attacks of a naval battle can mark on a ship or raider
 export const damageTracks = (actor, ratings = WILDSEA.shipRatings) => {

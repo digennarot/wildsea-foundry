@@ -50,7 +50,7 @@ export class SuggestionEngine {
   }
 
   static suggestAppearance(draft, registry) {
-    const base = game.i18n.format('wildsea.GENERATOR.appearanceSuggestion', {
+    const base = game.i18n.localize('wildsea.GENERATOR.appearanceSuggestion', {
       bloodline: draft.bloodline,
       origin: draft.origin,
       post: draft.post,
@@ -59,7 +59,7 @@ export class SuggestionEngine {
       ?.map((uuid) => registry?.aspects.get(uuid.split('.').at(-1)))
       .filter(Boolean)[0]
     if (!aspect) return base
-    return `${base} ${game.i18n.format('wildsea.GENERATOR.appearanceAspect', {
+    return `${base} ${game.i18n.localize('wildsea.GENERATOR.appearanceAspect', {
       aspect: aspect.name,
     })}`
   }

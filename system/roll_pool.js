@@ -1,5 +1,5 @@
-import { MAX_POOL, MAX_POOL_PARTS, rollPool } from './dice.js'
-import { markTrack } from './helpers.js'
+import { MAX_POOL, MAX_POOL_PARTS } from './dice.js'
+import { isFull, markTrack } from './helpers.js'
 import { TrackComponent } from './track_component.js'
 
 const MAX_ADVANTAGE = MAX_POOL_PARTS.advantage
@@ -30,7 +30,7 @@ const bonusUnavailable = (actor, item) => {
   if (!isTemporaryBonus(item)) return true
   const track = TrackComponent.itemTrack(actor, item)
   if (needTrack.has(item.type) && !(track?.max > 0)) return true
-  return TrackComponent.isFull(track)
+  return isFull(track)
 }
 
 // Transient state belongs to a sheet, never to the actor.
@@ -167,12 +167,6 @@ export class RollPoolComponent {
         (dice.ratingDice ?? 0) +
         (dice.advantageDice ?? 0),
     )
-  }
-}
-
-export class WildseaDiceEngine {
-  static async roll(pool, actor) {
-    return rollPool(pool.dice(actor))
   }
 }
 
