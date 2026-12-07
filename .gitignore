@@ -13,3 +13,8 @@ music/
 
 # Non escludere i write-ahead log di LevelDB dei compendi
 !packs/**/*.log
+
+# Strumenti locali di editor e agenti
+.agents/
+.continue/
+skills-lock.json
