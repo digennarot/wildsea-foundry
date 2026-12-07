@@ -1,6 +1,6 @@
 # The Wildsea (Unofficial) - FoundryVTT
 
-## Unreleased
+## v0.2.35
 
 - Fix: restore shared template loading so character sheets open and the character generator can finish
 - Fix: the character generator closes once the character is created, so a sheet that fails to open can no longer lead to duplicate characters; a failed creation now shows an error
